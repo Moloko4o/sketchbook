@@ -46,11 +46,11 @@ def big(P):
             if a[0]-parts[-1][-1][0]>1.6*a[1]: parts.append([a])
             else: parts[-1].append(a)
         for q in parts:
-            h=q[0][1]; t=q[0][0]-0.92*h; b=q[-1][0]+(0.08 if k in'{}' else 0.27)*h
+            h=q[0][1]; t=q[0][0]-0.92*h; b=q[-1][0]+(0.08 if k in'{}' else 0.20)*h
             if len(q)==1: print('одиночный кусок',k)
             w=0.075*h; m=(t+b)/2
             if k in'()':
-                xl=x+0.06*h; xr=x+0.38*h
+                xl=x+0.05*h; xr=x+0.33*h
                 c=[('M',(xr,t)),('C',(xl,t+0.28*h+0.12*(b-t)),(xl-0.01*h,m-0.2*(b-t)),(xl,m)),('C',(xl-0.01*h,m+0.2*(b-t)),(xl,b-0.28*h-0.12*(b-t)),(xr,b)),
                    ('C',(xl+w+0.05*h,b-0.3*h-0.12*(b-t)),(xl+w,m+0.2*(b-t)),(xl+w,m)),('C',(xl+w,m-0.2*(b-t)),(xl+w+0.05*h,t+0.3*h+0.12*(b-t)),(xr,t))]
             elif k in'[]':
@@ -63,7 +63,7 @@ def big(P):
                    ('C',(s+w+0.03*h,b-0.05*h),(s+w,b-0.14*h),(s+w,b-r)),('L',(s+w,m+r)),('C',(s+w,m+0.10*h),(s+w-0.04*h,m+0.04*h),(tip+0.04*h,m)),
                    ('C',(s+w-0.04*h,m-0.04*h),(s+w,m-0.10*h),(s+w,m-r)),('L',(s+w,t+r)),('C',(s+w,t+0.14*h),(s+w+0.03*h,t+0.05*h),(xr,t))]
             if k in')]}':
-                X=2*x+0.44*h; c=[(z[0],)+tuple((X-a,y) for a,y in z[1:]) for z in c]
+                X=2*x+0.40*h; c=[(z[0],)+tuple((X-a,y) for a,y in z[1:]) for z in c]
             out.append(c)
     return out
 def parse(fn):
@@ -107,8 +107,10 @@ def parse(fn):
                 if nm=='Symbol': c=SYM.get(ch,chr(ch)); fnt=FSI if it and c in'Δλφ' else FS
                 else: c=bytes([ch]).decode({204:'cp1251',161:'cp1253'}.get(cs,'cp1252'),'replace'); fnt=LB
                 txt+=c
-                g=G(fnt,'–' if t==b'-' and h>=384 else c)
-                if t==b'-' and h>=384 and g: g=[[(z[0],)+tuple((a*0.86-0.05,b) for a,b in z[1:]) for z in ct] for ct in g]
+                dash=t==b'-' and h>=384 and nm!='Symbol' and 'image507' not in fn
+                g=G(fnt,'–' if dash else c)
+                if nm=='Symbol' and c in '()' and g: g=[[(z[0],)+tuple((a*0.8,b) for a,b in z[1:]) for z in ct] for ct in g]
+                if dash and g: g=[[(z[0],)+tuple((a*0.86-0.05,b) for a,b in z[1:]) for z in ct] for ct in g]
                 if g is None: print('нет глифа',repr(c),fn); g=[]
                 for ct in g: cont.append([(s[0],)+tuple((px+a*h,py-b*h) for a,b in s[1:]) for s in ct])
                 px+= dx[k] if dx else 0

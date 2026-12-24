@@ -106,6 +106,13 @@ def build(M):
         pre='';tm=''
         if x.get('newpage'): pre='\\clearpage '
         if x.get('toc'): x['tid']=k; tm='\\leavevmode\\tocm{%d}'%k; k+=1
+        if x.get('ln'):
+            b='';fs='\\sz{7}{8.5}' if x['st']=='сноска' else '\\sz{10.7}{15}'
+            for g in x['ln']:
+                if g[0]=='t': b+=esc(g[1])
+                elif g[0]=='c': b+='\\rlap{\\hbox to0pt{\\kern%.1fbp\\hbox to0pt{\\hss %s\\hss}\\hss}}'%(g[1],esc(g[2]))
+                else: b='\\hbox to%.1fbp{%s%s}'%(g[1],b,'\\leaders\\hrule height-1.2bp depth1.7bp\\hfill' if g[0]=='_' else '\\hfil')
+            out.append('{%s\\noindent\\hbox{%s}\\par}\\nobreak%s'%(fs,b,'\\vskip2bp' if x['st']=='сноска' else '')); continue
         o=x['r']
         if x.get('formula'):
             n=sum(a=='f' for a,_ in o); s=dispscale(o,n)
@@ -142,8 +149,8 @@ PRE=r'''\documentclass[10pt]{article}
 \usepackage{geometry}\geometry{paperwidth=419.53bp,paperheight=595.28bp,left=51.02bp,right=51.02bp,top=51.02bp,textheight=505.5bp,headheight=14bp,headsep=8.5bp,footskip=0bp,twoside}
 \usepackage{fontspec,graphicx,array,longtable,multirow,fancyhdr}
 \newcommand\mf[3]{\newfontfamily#1[Path=fonts/,#3]{#2}}
-\setmainfont{KC-Regular.ttf}[Path=fonts/,FakeStretch=0.95,LetterSpace=0.5]
-\mf\fB{KC-Bold.ttf}{FakeStretch=0.95,LetterSpace=0.5}\mf\fI{KC-Italic.ttf}{LetterSpace=-0.5}\mf\fH{KC-Bold.ttf}{}\mf\fR{KC-Regular.ttf}{}
+\setmainfont{KC-Regular.ttf}[Path=fonts/,LetterSpace=0.5]\mf\fT{KC-Regular.ttf}{FakeStretch=0.95,LetterSpace=0.5}
+\mf\fB{KC-Bold.ttf}{LetterSpace=0.5}\mf\fI{KC-Italic.ttf}{LetterSpace=-0.5}\mf\fH{KC-Bold.ttf}{}\mf\fR{KC-Regular.ttf}{}
 \lefthyphenmin=2 \righthyphenmin=3
 \newcommand\sz[2]{\fontsize{#1bp}{#2bp}\selectfont}
 \parskip0pt \parindent14.17bp \widowpenalty10000 \clubpenalty10000 \brokenpenalty4000 \displaywidowpenalty10000 \interlinepenalty0
@@ -165,7 +172,7 @@ PRE=r'''\documentclass[10pt]{article}
 \newcommand\TL[2]{\par\noindent\sz{10.7}{12.6}\parbox[b]{281bp}{\hyphenpenalty10000\exhyphenpenalty10000\rightskip0pt plus1fil\parfillskip0pt #1}\hfill\hbox to30bp{\hfil #2\hfil}\par\vskip6bp}
 \newcommand\FN[1]{{\sz{7}{7}#1\par}}
 \newcommand\DF[1]{{\sz{10.7}{12.6}\lineskiplimit0pt\noindent#1\par}}\newcommand\DC[1]{{\sz{10.7}{12.6}\lineskiplimit0pt\cc#1\par}}
-\newcommand\TAB{\sz{9}{10}\parfillskip0pt plus1fil\tolerance9000\hbadness10000 }\newcommand\TT{\rule{0pt}{12.2bp}}\newcommand\BB{\rule[-6.5bp]{0pt}{0pt}}\renewcommand\small{\sz{7.5}{8}}
+\newcommand\TAB{\fT\sz{9}{10}\parfillskip0pt plus1fil\tolerance9000\hbadness10000 }\newcommand\TT{\rule{0pt}{12.2bp}}\newcommand\BB{\rule[-6.5bp]{0pt}{0pt}}\renewcommand\small{\sz{7.5}{8}}
 \newcommand\tocm[1]{\write-1{TOCM #1 \thepage}}
 \pagestyle{fancy}\fancyhf{}\renewcommand\headrulewidth{0.75bp}
 \newcommand\hd[1]{\sz{9.5}{11}#1}

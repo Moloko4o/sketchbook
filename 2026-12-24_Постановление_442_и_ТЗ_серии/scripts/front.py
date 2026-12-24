@@ -1,4 +1,5 @@
 import front_data as FD_
+x=open(DST+'/Stories/Story_u89ac7.xml',encoding='utf8').read(); open(DST+'/Stories/Story_u89ac7.xml','w',encoding='utf8').write(x.replace('использованием  проф','использованием проф'))
 def wr(sid,b): open(DST+'/Stories/Story_%s.xml'%sid,'w',encoding='utf8').write(story(sid,b))
 wr('u89a7c',psr('Подзаголовок',csr(content(FD_.HDR))+BR)+''.join(psr('раздел',csr(content(t),Font='Cambria',Leading=18)+(BR if i+1<len(FD_.TITLE) else ''),SpaceBefore='105' if i==0 else '12',Hyphenation='false') for i,t in enumerate(FD_.TITLE)))
 x=open(DST+'/Stories/Story_u89a63.xml',encoding='utf8').read(); assert '<Content>2026</Content>' in x; open(DST+'/Stories/Story_u89a63.xml','w',encoding='utf8').write(x.replace('<Content>2026</Content>','<Content>2027</Content>'))

@@ -5,7 +5,7 @@ from collections import Counter
 W='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 b=docx.Document('b.docx').element.body
 src=[''.join(t.text or '' for t in p.iter(W+'t')) for p in list(b)[1:] for p in ([p] if p.tag==W+'p' else p.iter(W+'p'))]
-r=etree.fromstring(zipfile.ZipFile('../out/PP_442.idml').read('Stories/Story_u8bb2f.xml'))
+r=etree.fromstring(zipfile.ZipFile('../out2/PP_442.idml').read('Stories/Story_u8bb2f.xml'))
 dst=''.join(c.text or '' for c in r.iter('Content'))
 f=lambda s:re.sub(r'[^0-9A-Za-zА-Яа-яЁё·%<>()№/;:,.]','',s)
 S=f(''.join(src)); D=f(dst); print(len(S),len(D))

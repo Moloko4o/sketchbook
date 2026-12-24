@@ -95,6 +95,15 @@ for i,x in enumerate(M):
     if x.get('keep') or (nxt and (nxt['t']=='t' or (nxt.get('formula') and not x.get('formula')))): a['KeepWithNext']='1'
     if st=='Центр' and x.get('keep'): a.update(KeepLinesTogether='true',KeepAllLinesTogether='true')
     s=SI; props=''
+    if x.get('ln'):
+        tb=[];tx=''
+        for g in x['ln']:
+            if g[0]=='t': tx+=g[1]
+            else: tb.append(({'_':'RightAlign','s':'LeftAlign','c':'CenterAlign'}[g[0]],'_' if g[0]=='_' else '',g[1])); tx+='\t'+(g[2] if g[0]=='c' else '')
+        pr='<TabList type="list">'+''.join('<ListItem type="record"><Alignment type="enumeration">%s</Alignment><AlignmentCharacter type="string">.</AlignmentCharacter><Leader type="string">%s</Leader><Position type="unit">%s</Position></ListItem>'%z for z in tb)+'</TabList>'
+        a.update(FirstLineIndent='0',Justification='LeftAlign',KeepWithNext='1')
+        if st=='сноска': a['SpaceAfter']='2'
+        B.append(psr(st,csr(content(tx)+('' if last else '<Br />'),Leading=8.5 if st=='сноска' else 15),pr,**a)); continue
     if x.get('formula'):
         s=x.get('fs',SC); a['Hyphenation']='false'
         H=max([-F[t]['top']*s for k,t in o if k=='f'] or [0]); D=max([F[t]['bot']*s for k,t in o if k=='f'] or [0])
@@ -199,7 +208,7 @@ open(p,'w').write(s)
 md=DST+'/META-INF/metadata.xml'
 if os.path.exists(md):
     m=open(md,encoding='utf8').read(); m=re.sub(r'<dc:title>.*?</dc:title>','<dc:title><rdf:Alt><rdf:li xml:lang="x-default">%s</rdf:li></rdf:Alt></dc:title>'%NAME,m,flags=re.S); m=re.sub(r'<xmp:PageInfo>.*?</xmp:PageInfo>','',m,flags=re.S); open(md,'w',encoding='utf8').write(m)
-os.makedirs('../out',exist_ok=True); o='../out/PP_442.idml'
+os.makedirs('../out',exist_ok=True); o='../out2/PP_442.idml'
 if os.path.exists(o): os.remove(o)
 with zipfile.ZipFile(o,'w') as Z:
     Z.writestr(zipfile.ZipInfo('mimetype'),open(DST+'/mimetype').read().strip(),zipfile.ZIP_STORED)
