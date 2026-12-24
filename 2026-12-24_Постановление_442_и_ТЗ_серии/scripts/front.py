@@ -1,0 +1,16 @@
+import front_data as FD_
+def wr(sid,b): open(DST+'/Stories/Story_%s.xml'%sid,'w',encoding='utf8').write(story(sid,b))
+wr('u89a7c',psr('Подзаголовок',csr(content(FD_.HDR))+BR)+''.join(psr('раздел',csr(content(t),Font='Cambria',Leading=18)+(BR if i+1<len(FD_.TITLE) else ''),SpaceBefore='105' if i==0 else '12',Hyphenation='false') for i,t in enumerate(FD_.TITLE)))
+x=open(DST+'/Stories/Story_u89a63.xml',encoding='utf8').read(); assert '<Content>2026</Content>' in x; open(DST+'/Stories/Story_u89a63.xml','w',encoding='utf8').write(x.replace('<Content>2026</Content>','<Content>2027</Content>'))
+wr('u89ae0',psr('10 Основной текст 1',csr(content(FD_.UDK))+BR+csr(content(FD_.BBK))+BR+csr(content('        '+FD_.SIGN)),FirstLineIndent='0',Justification='LeftAlign'))
+wr('u89af9',psr('10 Основной текст 1',csr(content(FD_.SIGN)),FirstLineIndent='0'))
+wr('u89aae',psr('Основной текст!!!',csr(content(FD_.ANN(LAST)))+BR,Hyphenation='false')+psr('Основной текст!!!',csr(content(FD_.ISBN))+BR,FirstLineIndent='0',SpaceBefore='12.6',SpaceAfter='12.6')
+ +psr('Основной текст!!!',csr(content(FD_.ANN2))+BR,SpaceAfter='12.6')+psr('Основной текст!!!',csr(content(FD_.UDK))+BR+csr(content(FD_.BBK)),FirstLineIndent='0',Justification='RightAlign'))
+x=open(DST+'/Stories/Story_u89b4a.xml',encoding='utf8').read(); assert 'ISBN 979-5-203080-79-9' in x
+wr('u89b4a',psr('10 Основной текст 1',csr(content(FD_.ISBN),FontStyle='Bold',PointSize='10',Tracking='0')+csr(content('\t©\u00a0Верстка, дизайн «ЦЕНТРМАГ», 2027'),PointSize='10'),'<TabList type="list"><ListItem type="record"><Alignment type="enumeration">RightAlign</Alignment><AlignmentCharacter type="string">.</AlignmentCharacter><Leader type="string"></Leader><Position type="unit">317.4</Position></ListItem></TabList>',FirstLineIndent='0',Justification='LeftAlign'))
+x=open(DST+'/Stories/Story_uaec9f.xml',encoding='utf8').read(); x=x.replace('<Content>- Гарнитура','<Content>– Гарнитура'); open(DST+'/Stories/Story_uaec9f.xml','w',encoding='utf8').write(x)
+p=DST+'/Spreads/Spread_u16048.xml'; s=open(p).read()
+line=lambda i,x0,x1,y,w:'<GraphicLine Self="%s" ContentType="Unassigned" AppliedObjectStyle="ObjectStyle/$ID/[None]" Visible="true" Name="$ID/" StrokeWeight="%s" StrokeColor="Color/Black" ItemLayer="ua9" Locked="false" ItemTransform="1 0 0 1 0 0"><Properties><PathGeometry><GeometryPathType PathOpen="true"><PathPointArray><PathPointType Anchor="%s %s" LeftDirection="%s %s" RightDirection="%s %s" /><PathPointType Anchor="%s %s" LeftDirection="%s %s" RightDirection="%s %s" /></PathPointArray></GeometryPathType></PathGeometry></Properties></GraphicLine>'%((i,w)+(x0,y)*3+(x1,y)*3)
+s=s.replace('</Spread>\n',line('u500aa1',81.4,338.1,68.8-PH/2,0.5)+line('u500aa2',81.4,338.1,70.6-PH/2,0.5)+'</Spread>\n',1) if '</Spread>\n' in s else s.replace('</Spread>',line('u500aa1',81.4,338.1,68.8-PH/2,0.5)+line('u500aa2',81.4,338.1,70.6-PH/2,0.5)+'</Spread>',1)
+assert 'u500aa1' in s; open(p,'w').write(s)
+p=DST+'/Spreads/Spread_u3138e.xml'; s=open(p).read(); s,n=re.subn(r'<TextFrame Self="u89af6".*?</TextFrame>','',s,flags=re.S); assert n==1; open(p,'w').write(s)
