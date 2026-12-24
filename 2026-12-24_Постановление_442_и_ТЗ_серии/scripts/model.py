@@ -52,6 +52,7 @@ out=[]
 def P(st,o,**k):
     if isinstance(o,str): o=[['',o]]
     o=norm(o,tail=True,note=st=='Скобки' or bool(re.search(r'тратил[аи]? силу',''.join(z[1] for z in o if z[0]!='f'))),cent=st in('Центр','Заголовок','Подзаголовок') or bool(k.get('center')))
+    if o and st=='Основной текст!!!' and not k.get('right'): o=mark(o)
     if o: out.append(dict(t='p',st=st,r=o,**k))
 def blank():
     if out and out[-1]['t']!='b' : out.append(dict(t='b'))
@@ -109,12 +110,34 @@ def table(i,hdr=1):
                     if x[1]=='-': x[1]='–'
                     if x[0]=='f' and FD[x[1]]['txt'] in('≤','≥','<','>'): x[0]='';x[1]=FD[x[1]]['txt']
     out.append(dict(t='t',id=i,g=g,rows=rows,hdr=hdr,hour=i in HOUR))
+CW=pickle.load(open('cambria_w.pkl','rb'))['Cambria']
+def tw(t): return sum(CW.get('N' if False else c,CW.get(c.lower(),550)*1.1)*0.0107+0.0535 for c in t.replace(NB,' '))
 def chlist(i):
-    ps=[tx2 for tx2 in (norm(runs(p)) for p in B[i].iter(W+'p')) if tx2]
+    """голубая рамка из Word: «Список изменяющих документов» или примечание"""
+    ps=[o for o in (norm(runs(p)) for p in B[i].iter(W+'p')) if o]
     s=[T(o) for o in ps]
     if s[0].startswith('КонсультантПлюс'):
-        P(NOTE,'Примечание. '+' '.join(s[1:])); return
-    P(CEN,s[0],keep=1); P(CEN,' '.join(s[1:])); blank()
+        out.append(dict(t='fr',kind='note',txt=['Примечание.']+[T(norm([['',x]],tail=True)) for x in s[1:]])); return
+    x=T(norm([['',' '.join(s[1:])]],cent=True))
+    x=re.sub(r'(\d{4}) (?=N[ \u00a0])',r'\1'+NB,x); L=[]
+    for w in x.split(' '):
+        if L and tw(L[-1]+' '+w)<=298: L[-1]+=' '+w
+        else: L.append(w)
+    out.append(dict(t='fr',kind='list',txt=[s[0]]+L)); blank()
+SB='bd'; DEF=[0]
+def mark(o):
+    """полужирные номера пунктов и определяемые термины – как в макете N 937"""
+    t0=T(o)
+    if o[0][0]!='': return o
+    a=o[0][1]
+    m=re.match(r'^\d+(?:\(\d+\))?(?:[ \u00a0]–[ \u00a0]\d+(?:\(\d+\))?)*\.(?=[ \u00a0])',a)
+    if m: DEF[0]=0
+    if re.search(r'(означа(ют|ет) следующее|[Оо]пределени\w* означа\w* следующее|означают:|понимаются:|используются следующие (основные )?понятия:?|следующие понятия:?)\s*:?$',t0): DEF[0]=1
+    if not m and DEF[0] and a.startswith('«'):
+        k=a.find('»'+NB+'–')
+        if k>0: m=re.match(re.escape(a[:k+1]),a)
+    if m: return [[SB,m.group()]]+([['',a[m.end():]]] if a[m.end():] else [])+o[1:]
+    return o
 # ---------------- моноширинные формы
 def mono(a,b):
     """склейка вручную разорванных строк"""
@@ -283,7 +306,7 @@ while out[-1]['t']=='b': out.pop()
 # слияние двойных пустых; пустая строка перед таблицей и после
 res=[]
 for n,x in enumerate(out):
-    if x['t']=='t':
+    if x['t'] in('t','fr'):
         if res and res[-1]['t']!='b': res.append(dict(t='b'))
         res.append(x)
         if n+1<len(out) and out[n+1]['t']!='b': res.append(dict(t='b'))

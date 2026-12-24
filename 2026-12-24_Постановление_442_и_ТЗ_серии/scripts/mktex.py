@@ -29,6 +29,7 @@ def rn(o,scale=SI,inline=True):
     for i,(k,t) in enumerate(o):
         if k=='f': r+='{}'+fml(t,scale,inline)+'{}'
         elif k=='sub': r+='\\sbb{%s}'%esc(t)
+        elif k=='bd': r+='{\\fB %s}'%esc(t)
         elif k=='sup': r+='\\spp{%s}'%esc(t)
         else: r+=esc(t)
     return r
@@ -100,8 +101,17 @@ def build(M):
             both=nx and nx.get('formula') and M[i-1].get('formula')
             keep= not both and i and M[i-1].get('keep') or (nx and nx.get('formula')) or (nx and nx['t']=='t')
             if nx and nx['t']=='t' or M[i-1]['t']=='t': continue
+            if nx and nx['t']=='fr': keep=1
             out.append(('\\nobreak' if keep else '')+'\\vskip12.6bp'+(' plus0bp\\relax')); continue
         if x['t']=='t': out.append('\\nobreak'+table(x)); continue
+        if x['t']=='fr':
+            if x['kind']=='note':
+                out.append('\\FRN{\\noindent %s\\par %s}'%(esc(x['txt'][0]),' \\par '.join('\\noindent '+esc(z) for z in x['txt'][1:])))
+            else:
+                n=len(x['txt']); L=['{\\offinterlineskip\\FRS{4}\\nobreak']
+                for a,z in enumerate(x['txt']): L.append('\\FRL{%s}'%esc(z).replace('\\-','')+('\\nobreak' if a<2 or a>=n-2 else ''))
+                L.append('\\nobreak\\FRS{5}}'); out.append('\n'.join(L))
+            continue
         c=ST[x['st']]
         pre='';tm=''
         if x.get('newpage'): pre='\\clearpage '
@@ -147,7 +157,7 @@ def toc():
 DOCNAME='«О функционировании розничных рынков электрической энергии, полном и (или) частичном ограничении режима потребления электрической энергии»'
 PRE=r'''\documentclass[10pt]{article}
 \usepackage{geometry}\geometry{paperwidth=419.53bp,paperheight=595.28bp,left=51.02bp,right=51.02bp,top=51.02bp,textheight=505.5bp,headheight=14bp,headsep=8.5bp,footskip=0bp,twoside}
-\usepackage{fontspec,graphicx,array,longtable,multirow,fancyhdr}
+\usepackage{xcolor,fontspec,graphicx,array,longtable,multirow,fancyhdr}
 \newcommand\mf[3]{\newfontfamily#1[Path=fonts/,#3]{#2}}
 \setmainfont{KC-Regular.ttf}[Path=fonts/,LetterSpace=0.5]\mf\fT{KC-Regular.ttf}{FakeStretch=0.95,LetterSpace=0.5}
 \mf\fB{KC-Bold.ttf}{LetterSpace=0.5}\mf\fI{KC-Italic.ttf}{LetterSpace=-0.5}\mf\fH{KC-Bold.ttf}{}\mf\fR{KC-Regular.ttf}{}
@@ -172,6 +182,10 @@ PRE=r'''\documentclass[10pt]{article}
 \newcommand\TL[2]{\par\noindent\sz{10.7}{12.6}\parbox[b]{281bp}{\hyphenpenalty10000\exhyphenpenalty10000\rightskip0pt plus1fil\parfillskip0pt #1}\hfill\hbox to30bp{\hfil #2\hfil}\par\vskip6bp}
 \newcommand\FN[1]{{\sz{7}{7}#1\par}}
 \newcommand\DF[1]{{\sz{10.7}{12.6}\lineskiplimit0pt\noindent#1\par}}\newcommand\DC[1]{{\sz{10.7}{12.6}\lineskiplimit0pt\cc#1\par}}
+\definecolor{frA}{RGB}{206,211,241}\definecolor{frB}{RGB}{244,243,248}
+\newcommand\bgs[2]{\rlap{\color{frA}\vrule height#1 depth#2 width3bp\color{frB}\vrule height#1 depth#2 width314.48bp}}
+\newcommand\FRS[1]{\hbox{\bgs{#1bp}{0bp}}}\newcommand\FRL[1]{\hbox to\textwidth{\bgs{9.6bp}{3bp}\kern7bp\sz{10.7}{12.6}\hfil #1\hfil\kern6bp}}
+\newsavebox\frb\newcommand\FRN[1]{\setbox\frb\vbox{\hsize304.4bp\parindent0pt\sz{10.7}{12.6}#1}\dimen0=\dimexpr\ht\frb+\dp\frb+9bp\relax\par\hbox to\textwidth{\bgs{\dimen0}{0bp}\kern7bp\raisebox{\dimexpr5bp+\dp\frb\relax}{\box\frb}\hfil}\par}
 \newcommand\TAB{\fT\sz{9}{10}\parfillskip0pt plus1fil\tolerance9000\hbadness10000 }\newcommand\TT{\rule{0pt}{12.2bp}}\newcommand\BB{\rule[-6.5bp]{0pt}{0pt}}\renewcommand\small{\sz{7.5}{8}}
 \newcommand\tocm[1]{\write-1{TOCM #1 \thepage}}
 \pagestyle{fancy}\fancyhf{}\renewcommand\headrulewidth{0.75bp}

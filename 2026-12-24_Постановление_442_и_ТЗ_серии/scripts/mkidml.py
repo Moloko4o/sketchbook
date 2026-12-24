@@ -31,10 +31,11 @@ def content(t):
     # жёсткие переводы не используются; NBSP – U+00A0
     return '<Content>%s</Content>'%escape(t)
 def csr(inner,**a):
+    cs=a.pop('CS',NOC)
     lead=a.pop('Leading',None); font=a.pop('Font',None)
     pr=''
     if lead is not None or font: pr='<Properties>'+('<Leading type="unit">%s</Leading>'%n3(lead) if lead is not None else '')+('<AppliedFont type="string">%s</AppliedFont>'%font if font else '')+'</Properties>'
-    return '<CharacterStyleRange AppliedCharacterStyle="%s"%s>%s%s</CharacterStyleRange>'%(NOC,''.join(' %s="%s"'%kv for kv in a.items()),pr,inner)
+    return '<CharacterStyleRange AppliedCharacterStyle="%s"%s>%s%s</CharacterStyleRange>'%(cs,''.join(' %s="%s"'%kv for kv in a.items()),pr,inner)
 def runs(o,s=SC,base=None,**attr):
     r=''
     for k,t in o:
@@ -46,6 +47,7 @@ def runs(o,s=SC,base=None,**attr):
             if base and H+1.8>base: a['Leading']=H+2.6
             r+=csr(poly(t,ss),**a)
         elif k=='sub': r+=csr(content(t),Position='Subscript',**a)
+        elif k=='bd': r+=csr(content(t),CS='CharacterStyle/Стиль символа 2',**a)
         elif k=='sup': r+=csr(content(t),Position='Superscript',**a)
         else: r+=csr(content(t),**a)
     return r
@@ -75,6 +77,24 @@ def table(t):
             ps=[psr('Таблица',runs(o,0.75,**({'PointSize':'7.5','Leading':8} if rot and i==1 else {}))+(BR if a+1<len(c['p']) else ''),Justification=j,Hyphenation='false') for a,(o,_) in enumerate(c['p'])] or [psr('Таблица',csr(''),Justification=j)]
             L.append('<Cell Self="%si%d" Name="%d:%d" RowSpan="%d" ColumnSpan="%d" CellType="TextTypeCell" %s AppliedCellStyle="CellStyle/$ID/[None]" AppliedCellStylePriority="0" LeftInset="%s" TopInset="%s" RightInset="%s" BottomInset="%s"%s VerticalJustification="CenterAlign"%s>%s</Cell>'%(T,n,c['c'],i,c['rs'],c['s'],ins,il,tt,ir,tb,st,' RotationAngle="270"' if rot else '',''.join(ps))); n+=1
     L.append('</Table>'); return ''.join(L)
+def frtab(x):
+    # рамка: полоска R206 G211 B241 и заливка R244 G243 B248; длинный список – несколькими строками, чтобы рвался между полосами
+    T=U(); X=x['txt']
+    if x['kind']=='note': R=[[psr('Основной текст!!!',csr(content(X[0]))+BR,FirstLineIndent='0',KeepWithNext='1')+''.join(psr('Основной текст!!!',csr(content(y))+(BR if i+2<len(X) else ''),FirstLineIndent='0') for i,y in enumerate(X[1:]))]]
+    else:
+        Y=X[1:]; G=[Y] if len(Y)<=12 else [Y[i:i+4] for i in range(0,len(Y),4)]
+        if len(G)>1 and len(G[-1])<2: G[-2:]=[G[-2]+G[-1]]
+        R=[[(psr('Центр',csr(content(X[0]))+BR) if i==0 else '')+psr('Центр',csr(content('\u2028'.join(g))),Hyphenation='false')] for i,g in enumerate(G)]
+    ins='TextTopInset="0" TextLeftInset="0" TextBottomInset="0" TextRightInset="0" ClipContentToTextCell="false"'
+    L=['<Table Self="%s" HeaderRowCount="0" FooterRowCount="0" TextTopInset="4" TextLeftInset="4" TextBottomInset="4" TextRightInset="4" ClipContentToTextCell="false" BodyRowCount="%d" ColumnCount="2" AppliedTableStyle="TableStyle/$ID/[No table style]" TableDirection="LeftToRightDirection">'%(T,len(R))]
+    L+=['<Row Self="%sRow%d" Name="%d" %s SingleRowHeight="20" MinimumHeight="3" AutoGrow="true" />'%(T,i,i,ins) for i in range(len(R))]
+    L+=['<Column Self="%sColumn%d" Name="%d" %s SingleColumnWidth="%.4f" />'%(T,i,i,ins,w) for i,w in enumerate((3,TW-3))]
+    e0=''.join(' %sEdgeStrokeWeight="0"'%e for e in('Left','Right','Top','Bottom')); n=0
+    for i,(b,) in enumerate(R):
+        t,bt=('4' if i==0 else '0'),('5' if i==len(R)-1 else '0')
+        for c,(col,tx,li,ri,tt,bb) in enumerate((('Color/Word_R206_G211_B241',psr('Таблица',csr('',PointSize='1',Leading=1)),'0','0','0','0'),('Color/Word_R244_G243_B248',b,'4','6',t,bt))):
+            L.append('<Cell Self="%si%d" Name="%d:%d" RowSpan="1" ColumnSpan="1" CellType="TextTypeCell" TextTopInset="%s" TextLeftInset="%s" TextBottomInset="%s" TextRightInset="%s" ClipContentToTextCell="false" AppliedCellStyle="CellStyle/$ID/[None]" AppliedCellStylePriority="0" FillColor="%s" FillTint="100" LeftInset="%s" TopInset="%s" RightInset="%s" BottomInset="%s"%s>%s</Cell>'%(T,n,c,i,tt,li,bb,ri,col,li,tt,ri,bb,e0,tx)); n+=1
+    return ''.join(L)+'</Table>'
 def story(sid,body,toc='n'):
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="18.0">\n<Story Self="%s" AppliedTOCStyle="n" UserText="true" IsEndnoteStory="false" TrackChanges="false" StoryTitle="$ID/" AppliedNamedGrid="n"><StoryPreference OpticalMarginAlignment="false" OpticalMarginSize="12" FrameType="TextFrameType" StoryOrientation="Horizontal" StoryDirection="LeftToRightDirection" /><InCopyExportOption IncludeGraphicProxies="true" IncludeAllResources="false" />%s</Story>\n</idPkg:Story>\n'%(sid,body)
 # ------------------------------------------------ основной текст
@@ -85,6 +105,8 @@ for i,x in enumerate(M):
     nxt=next((y for y in M[i+1:] if y['t']!='b'),None)
     a={}
     if prevb and not x.get('newpage'): a['SpaceBefore']='12.6'
+    if x['t']=='fr':
+        B.append(psr('Центр',csr(frtab(x))+BR,SpaceBefore='12.6')); continue
     if x['t']=='t':
         B.append(psr('Центр',csr(table(x))+('' if last else BR),SpaceBefore='10')); continue
     st=x['st']; o=x['r']
@@ -191,7 +213,11 @@ open(p,'w').write(s)
 # ------------------------------------------------ designmap
 p=DST+'/designmap.xml'; s=open(p).read()
 s=re.sub(r'\s*<(Hyperlink|HyperlinkPageDestination|HyperlinkURLDestination|HyperlinkPageItemSource|Bookmark|HyperlinkExternalPageDestination) Self=(?:[^>]*/>|.*?</\1>)','',s,flags=re.S)
-used=set()
+g=DST+'/Resources/Graphic.xml'; q=open(g).read()
+for nm,v in (('Word_R206_G211_B241','206 211 241'),('Word_R244_G243_B248','244 243 248')):
+    if 'Self="Color/%s"'%nm not in q:
+        q=re.sub(r'(?=\s*<Color )','\n\t<Color Self="Color/%s" Model="Process" Space="RGB" ColorValue="%s" ColorOverride="Normal" ConvertToHsb="false" AlternateSpace="NoAlternateColor" AlternateColorValue="" Name="%s" ColorEditable="true" ColorRemovable="true" Visible="true" SwatchCreatorID="7937" />'%(nm,v,nm),q,count=1)
+open(g,'w').write(q); used=set()
 for d in('Spreads','MasterSpreads'):
     for f in os.listdir(DST+'/'+d): used|=set(re.findall(r'ParentStory="([^"]+)"',open(DST+'/'+d+'/'+f).read()))
 for f in os.listdir(DST+'/Stories'):
