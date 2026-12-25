@@ -9,9 +9,9 @@ from flow import R, Para, Cell, Table, style, MM
 NAME = "Prilozhenie_2_Akt_obsledovaniya"
 TPL = "/home/claude/pz/in/template.idml"          # родной IDML InDesign 18.4 заказчицы (ресурсы, шрифты, цвета)
 PW, PH = 595.2755905512, 841.8897637795
-M = dict(t=20 * MM, b=20 * MM, l=30 * MM, r=15 * MM)   # поля как в Word
+M = dict(t=12.7 * MM, b=12.7 * MM, l=12.7 * MM, r=12.7 * MM)   # поля по 12,7 мм (просьба заказчицы)
 FW = PW - M["l"] - M["r"]
-RIGHT_END = 406.9          # правая линейка «(город)» кончается, как в Word, за 2 см до поля
+RIGHT_END = FW - 60.8      # правая линейка «(город)» кончается, как в Word, за 2 см до поля
 
 # ---- стили
 T10 = style("АКТ текст", 10, al="J", fli=14.2)
@@ -98,7 +98,7 @@ for i, el in enumerate(m):
                 items.append(Para(HINT, rr, li=ind.get("firstLine", 0.0)))
             continue
         if ind.get("firstLine", 0) > 200:            # гриф «Утверждаю» и линейки под ним
-            items.append(Para(T10, rr, al="L", li=ind["firstLine"], fli=0)); continue
+            items.append(Para(T10, rr, al="L", li=FW - (467.72 - ind["firstLine"]), fli=0)); continue   # гриф — на том же расстоянии от правого поля
         if re.match(r"^_+\s{5,}_+$", t):              # две линейки (дата / город)
             a, b = re.findall(r"_+", t)
             items.append(Para(T10, [R(a + "\t" + b)], tabs=[(RIGHT_END, "R", None)], al="L")); continue
