@@ -497,7 +497,7 @@ def build_idml(items, L, tpl, out, pfx="uak"):
     mp.set("ColumnsPositions", f"0 {f4(PW - M['l'] - M['r'])}")
     files[ms_keep] = xmlb(msx)
     # --- страницы и фреймы
-    mpe = etree.tostring(mp).decode()
+    mpe = re.sub(r' xmlns:\w+="[^"]*"', "", etree.tostring(mp).decode())
     sid = f"{pfx}Story"; ids = Ids(pfx)
     new_sp = []
     fids = [f"{pfx}F{i}" for i in range(1, npages + 1)]
