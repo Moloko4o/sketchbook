@@ -37,9 +37,9 @@ for n,r in X.items():
                         g.add((x+p,y+q))
             if len(g)!=R*C or R!=int(e.get('HeaderRowCount'))+int(e.get('BodyRowCount')): E.append(f"таблица {e.get('Self')} {len(g)} != {R}x{C}")
 pages=[(int(p.get('Name')),p.get('Self')) for f in refs if f.startswith('Spreads') for p in X[f].iter('Page')]
-if [p for p,_ in pages]!=list(range(1,11))+list(range(23,33)): E.append('нумерация полос')
+if [p for p,_ in pages]!=list(range(1,12))+list(range(pages[11][0],pages[11][0]+9)): E.append('нумерация полос')
 sec=X['designmap.xml'].findall('Section'); 
-if len(sec)!=2 or sec[0].get('PageStart')!=pages[0][1] or sum(int(q.get('Length')) for q in sec)!=len(pages) or sec[1].get('PageStart')!=pages[10][1]: E.append('Section')
+if len(sec)!=2 or sec[0].get('PageStart')!=pages[0][1] or sum(int(q.get('Length')) for q in sec)!=len(pages) or sec[1].get('PageStart')!=pages[11][1]: E.append('Section')
 if sec[0].find('Properties/PageNumberStyle').text!='Arabic': E.append('стиль нумерации')
 # цепочки фреймов
 tf={e.get('Self'):e for n,r in X.items() for e in r.iter('TextFrame')}

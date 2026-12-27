@@ -81,7 +81,7 @@ PRE=r'''\documentclass{article}
 \renewcommand\@makefntext[1]{\parindent14.173bp\noindent\hspace*{14.173bp}\@makefnmark\kern2.5bp #1}
 \def\ps@fol{\def\@oddhead{}\def\@evenhead{}\def\@oddfoot{\hfil\fs{11.5}{14}\thepage\hfil}\let\@evenfoot\@oddfoot}
 \makeatother
-\pagestyle{fol}\raggedbottom\topsep0pt
+\pagestyle{fol}\makeatletter\def\@textbottom{\vskip0pt plus9bp}\let\@texttop\relax\makeatother\topsep0pt
 \widowpenalty=10000\clubpenalty=0\brokenpenalty=3000\interfootnotelinepenalty=10000
 \tolerance=2500\emergencystretch=16bp\finalhyphendemerits=20000\doublehyphendemerits=60000\hbadness=10000\vbadness=10000\hfuzz=0.3bp
 \lefthyphenmin=2\righthyphenmin=3
@@ -92,13 +92,18 @@ PRE=r'''\documentclass{article}
 \newcommand\PGA[1]{{\centering\hyphenpenalty10000\bfseries #1\par}\BL}
 \newcommand\LB[1]{\hbox to0pt{\write-1{}}\immediate\write16{}}
 \makeatletter\renewcommand\LB[1]{\write\@auxout{\string\gdef\string\zz{#1}\string\typeout{PG:#1=\thepage}}}\makeatother
-\newcommand\TE[4]{{\leftskip#1bp\rightskip34bp plus 1fil\parfillskip-34bp\parindent0pt\hyphenpenalty10000\ifnum#4>0 \bfseries\fi\noindent #2\nobreak\leaders\hbox to 4bp{\hss.\hss}\hfill\nobreak\hbox to 26bp{\hfil #3}\par}}
+\newcommand\TE[4]{{\leftskip#1bp\rightskip28bp\parfillskip-28bp\tolerance9999\emergencystretch40bp\hyphenpenalty10000\exhyphenpenalty50\parindent0pt\hyphenpenalty10000\ifnum#4>0 \bfseries\fi\noindent #2\nobreak\leaders\hbox to 4bp{\hss.\hss}\hfill\nobreak\hbox to 24bp{\hfil #3}\par}}
 \begin{document}\setcounter{footnote}{0}
 '''
+def abbr(x):
+    tw=sum(x['w']); o='\\par{\\fs{11}{13}\\tabcolsep0pt\\LTpre0pt\\LTpost6bp\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{%.4f\\linewidth}p{%.4f\\linewidth}@{}}\n'%(x['w'][0]/tw,x['w'][1]/tw)
+    for r in x['rows']: o+=' & '.join(tr(R,False) for R,s in r)+'\\\\[1.5bp]\n'
+    return o+'\\end{longtable}}\n'
 def table(x):
+    if x['k']<306: return abbr(x)
     n=len(x['w']); tw=sum(x['w']) or 1
     c=''.join('|>{\\raggedright\\arraybackslash}p{\\dimexpr%.4f\\linewidth-2\\tabcolsep\\relax}'%(w/tw) for w in x['w'])+'|'
-    o='\\par\\vspace{6bp}{\\fs{8}{10}\\tabcolsep4bp\\LTpre0pt\\LTpost8bp\\begin{longtable}{%s}\\hline\n'%c
+    o='\\par\\vspace{6bp}{\\fs{11}{13}\\tabcolsep4bp\\LTpre0pt\\LTpost8bp\\begin{longtable}{%s}\\hline\n'%c
     for r in x['rows']:
         q=[]; j=0
         for R,s in r:
@@ -107,6 +112,10 @@ def table(x):
         q+=['']*max(0,n-j) if j<n else []
         o+=' & '.join(q)+'\\\\\\hline\n'
     return o+'\\end{longtable}}\n'
+def two(R):
+    # «РАЗДЕЛ I.» / «ГЛАВА 1.» отдельной строкой
+    t=''.join(a for a,f in R if f!='fn'); m=re.match(r'((?:РАЗДЕЛ [IVX]+|ГЛАВА[ \u00a0]\d+)\.)\s*(.*)$',t,re.S)
+    return (m[1],m[2]) if m else None
 def pg(PG,s):
     k=key(s)
     if k in PG: return PG[k]
@@ -122,12 +131,13 @@ def body(lo,hi):
         if x['t']=='t': o.append(table(x)); prev='t'; continue
         z=tr(x['r']); h=x.get('h')
         if h=='g' and prev=='g' and not re.match('ГЛАВА|РАЗДЕЛ|ЗАКЛ|СПИС|СВЕД',x['tx']): o[-1]=re.sub(r'\\par\}?\}?$','',o[-1]); o.append('\\GLL{%s}'%z)
+        elif h=='g' and two(x['r']): a,b=two(x['r']); o.append('\\GL{\\LB{%s}%s\\\\%s}'%(key(x['tx']),esc(a),esc(b)))
         elif h=='g': o.append('\\LB{%s}\\GL{\\LB{%s}%s}'%('x',key(x['tx']),z) if 0 else '\\GL{\\LB{%s}%s}'%(key(x['tx']),z)); 
         elif h=='p': o.append('%s{\\LB{%s}%s}'%('\\PGA' if prev=='g' else '\\PG',key(x['tx']),z))
         else:
             if x.get('num'): z=x['num']+'~'+z
             i=M.index(x)
-            if 264<x['k']<306 and M[i+1]['t']=='t': z='\\vspace{8bp}\\Needspace{50bp}'+z
+            if 264<x['k']<306 and M[i+1]['t']=='t': z='\\vspace{8bp}\\Needspace{56bp}{\\centering %s\\par}\\nopagebreak\\vspace{3bp}'%z
             if x['k'] in TIGHT: z='{\\KE '+z+'\\par}'
             if x['al']=='center': z='{\\centering %s\\par}'%z
             elif x['al']=='right': z='{\\raggedleft %s\\par}'%z

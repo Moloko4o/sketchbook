@@ -3,7 +3,7 @@ import re,os,shutil,json,zipfile,sys
 from xml.sax.saxutils import escape
 from mktex import *; import front
 SRC='torm'; D='idml'; shutil.rmtree(D,ignore_errors=True); shutil.copytree(SRC,D)
-PG=json.load(open('pages.json'))
+PG=json.load(open('pages.json')); S0=next(v for k,v in PG.items() if k.startswith('РАЗДЕЛIТЕОР'))
 MMU=72/25.4; PW=190*MMU; PH=270*MMU; TW=153*MMU; FHH=233*MMU; IN=20*MMU; OUT=17*MMU; TOP=15*MMU
 NAME='Морское предпринимательство 2027 – проба'
 NOC='CharacterStyle/$ID/[No character style]'; BODY='Основной ЭТОТ'
@@ -45,33 +45,33 @@ def story(sid,body):
 EMP=lambda k:psr(BODY,csr(BR),KeepWithNext=str(k))
 nt=[0]
 def table(rows,w):
-    nt[0]+=1; T='u70%02x'%nt[0]; k=TW/sum(w); w=[x*k for x in w]
-    ins='TextTopInset="2" TextLeftInset="4" TextBottomInset="2" TextRightInset="4" ClipContentToTextCell="false"'
+    nt[0]+=1;  T='u70%02x'%nt[0]; k=TW/sum(w); w=[x*k for x in w]
+    ins='TextTopInset="0.75" TextLeftInset="0" TextBottomInset="0.75" TextRightInset="0" ClipContentToTextCell="false"'
     L=['<Table Self="%s" HeaderRowCount="0" FooterRowCount="0" TextTopInset="4" TextLeftInset="4" TextBottomInset="4" TextRightInset="4" ClipContentToTextCell="false" BodyRowCount="%d" ColumnCount="%d" AppliedTableStyle="TableStyle/$ID/[No table style]" TableDirection="LeftToRightDirection">'%(T,len(rows),len(w))]
     L+=['<Row Self="%sRow%d" Name="%d" %s SingleRowHeight="12" MinimumHeight="3" AutoGrow="true" />'%(T,i,i,ins) for i in range(len(rows))]
     L+=['<Column Self="%sColumn%d" Name="%d" %s SingleColumnWidth="%.4f" />'%(T,i,i,ins,x) for i,x in enumerate(w)]
-    e=''.join(' %sEdgeStrokeWeight="0.5" %sEdgeStrokeColor="Color/Black" %sEdgeStrokeType="StrokeStyle/$ID/Solid" %sEdgeStrokeTint="100"'%((q,)*4) for q in('Left','Right','Top','Bottom')); n=0
+    e=''.join(' %sEdgeStrokeWeight="0"'%q for q in('Left','Right','Top','Bottom')); n=0
     for i,r in enumerate(rows):
         for c,(R,s) in enumerate(r):
             assert s==1
-            L.append('<Cell Self="%si%d" Name="%d:%d" RowSpan="1" ColumnSpan="1" CellType="TextTypeCell" %s AppliedCellStyle="CellStyle/$ID/[None]" AppliedCellStylePriority="0"%s VerticalJustification="CenterAlign">%s</Cell>'%(T,n,c,i,ins,e,psr('Таблица',runs(R,{}),Justification='LeftAlign',FirstLineIndent='0'))); n+=1
+            L.append('<Cell Self="%si%d" Name="%d:%d" RowSpan="1" ColumnSpan="1" CellType="TextTypeCell" %s AppliedCellStyle="CellStyle/$ID/[None]" AppliedCellStylePriority="0"%s VerticalJustification="TopAlign">%s</Cell>'%(T,n,c,i,ins,e,psr('Таблица',runs(R,{}),FirstLineIndent='0',**({'Justification':'LeftAlign'} if c==0 else {})))); n+=1
     return ''.join(L)+'</Table>'
 # ---------- одна цепочка: содержание, список сокращений, текст
-B=[psr('Заголовок основной',csr('<Content>СОДЕРЖАНИЕ</Content>')+csr(BR)),EMP(1)]
+B=[psr('Заголовок основной',csr('<Content>ОГЛАВЛЕНИЕ</Content>')+csr(BR)),EMP(1)]
 TAB='<TabList type="list"><ListItem type="record"><Alignment type="enumeration">RightAlign</Alignment><AlignmentCharacter type="string">.</AlignmentCharacter><Leader type="string">.</Leader><Position type="unit">%s</Position></ListItem></TabList>'%num(TW)
 for l,s,p in TOC:
-    a=dict(FirstLineIndent='0',RightIndent='34',LastLineIndent='-34',Justification='LeftAlign',Hyphenation='false')
-    if l==2: a['LeftIndent']='14'
-    if l==0: a.update(SpaceBefore='7',KeepWithNext='1')
+    a=dict(FirstLineIndent='0',RightIndent='28',LastLineIndent='-28',Justification='LeftJustified',Hyphenation='false')
+    if l==2: a['LeftIndent']='17'
+    if l==0: a.update(SpaceBefore='3',KeepWithNext='1')
     if l==1: a.update(KeepWithNext='1')
-    B.append(psr(BODY,csr('<Content>%s</Content>'%escape(s+'\t'+str(pg(PG,s))),'b' if l<2 else '',Leading=13.5)+csr(BR,Leading=13.5),TAB,**a))
-LASTK,CUT=int(sys.argv[1]),sys.argv[2]
-prev=None; seq=[x for x in M if 263<=x['k']<=269 or 374<=x['k']<=LASTK]
+    B.append(psr(BODY,csr('<Content>%s</Content>'%escape(s.replace('§\u00a0','§\u202f')+'\t'+str(pg(PG,s))),'' if l==2 else 'b',PointSize='11',Leading=13)+csr(BR,PointSize='11',Leading=13),TAB,**a))
+LASTK,CUT,TK,TCUT=int(sys.argv[1]),sys.argv[2],int(sys.argv[3]),int(sys.argv[4])
+prev=None; seq=[x for x in M if 263<=x['k']<=TK or 374<=x['k']<=LASTK]
 ENDTXT=[]
 for i,x in enumerate(seq):
     last=i==len(seq)-1; br='' if last else csr(BR)
     if x['t']=='t':
-        rows=x['rows'][:4] if x['k']==269 else x['rows']
+        rows=x['rows'][:TCUT] if x['k']==TK else x['rows']
         B.append(psr(BODY,csr(table(rows,x['w']))+br,FirstLineIndent='0')); prev='t'; continue
     R=[list(r) for r in x['r']]; h=x.get('h')
     if x.get('num'): R=[[x['num']+nb,'']]+R
@@ -84,6 +84,7 @@ for i,x in enumerate(seq):
         else: raise SystemExit('обрыв не найден')
         R=o
     if h: R=[[t,''] for t,f in R if f!='fn']
+    if h=='g' and two(x['r']): R=[['\u2028'.join(two(x['r'])),'']]
     if h=='g':
         B.append(psr('Заголовок основной',runs(R,{})+br,StartParagraph='NextPage')); B.append(EMP(3))
     elif h=='p':
@@ -91,8 +92,8 @@ for i,x in enumerate(seq):
         B.append(psr('Заголовок',runs(R,{})+br)); B.append(EMP(3))
     else:
         a={}
-        if i+1<len(seq) and seq[i+1]['t']=='t': a=dict(SpaceBefore='8',KeepWithNext='1')
-        B.append(psr(BODY,runs(R,{'Tracking':'-8'} if x['k'] in TIGHT else {})+br,**a))
+        if i+1<len(seq) and seq[i+1]['t']=='t': a=dict(SpaceBefore='8',SpaceAfter='3',KeepWithNext='1',FirstLineIndent='0',Justification='CenterAlign')
+        B.append(psr(BODY,runs(R,{'Tracking':'-12'} if x['k'] in TIGHT else {})+br,**a))
     prev=h or 'x'
 for f in os.listdir(D+'/Stories'): os.remove(D+'/Stories/'+f)
 wr('Stories/Story_u8bb2f.xml',story('u8bb2f',''.join(B)))
@@ -143,7 +144,7 @@ for n,fs in zip((1,2),front.get(M)):
 # развороты
 sp=rd('Spreads/Spread_u3138e.xml'); pm=re.findall(r'<Page Self="u4872b".*?</Page>',sp,re.S)[0]; sh=re.search(r'<Spread Self="u3138e"[^>]*>.*?(?=<Page )',sp,re.S).group()
 for f in os.listdir(D+'/Spreads'): os.remove(D+'/Spreads/'+f)
-folio=[None]+list(range(1,11))+list(range(23,33)); LAST=20; files=[]; k=0; STEP=PH+63.5*MMU
+folio=[None]+list(range(1,12))+list(range(S0,S0+9)); LAST=20; files=[]; k=0; STEP=PH+63.5*MMU
 fid=lambda n:'u64%02x'%n if 3<=n<=LAST else 'n'; pid=lambda n:'u65%02x'%n
 for grp in [[1]]+[[a,a+1] for a in range(2,LAST,2)]+[[LAST]]:
     sid='u66%02x'%grp[0]; h=sh.replace('Self="u3138e"','Self="%s"'%sid); h=re.sub(r'ItemTransform="[^"]*"','ItemTransform="1 0 0 1 0 %s"'%num(k*STEP),h,1)
@@ -181,7 +182,7 @@ ST=[style(BODY,O10),style('ЦИТАТА',BODY,'13',PointSize='11'),style('Сти
  style('Заголовок основной',BODY,'15',FontStyle='Bold',PointSize='14',**CE,**HK),
  style('Заголовок курсив',ROOT,'14',FontStyle='Bold Italic',PointSize='11.5',**CE),
  style('Заголовок',ROOT,'14',FontStyle='Bold',PointSize='11.5',**CE,**HK),
- style('ЦЕНТР',ROOT,'14',PointSize='11.5',**CE),style('Таблица',ROOT,'10',PointSize='8',Justification='LeftJustified'),
+ style('ЦЕНТР',ROOT,'14',PointSize='11.5',**CE),style('Таблица',ROOT,'13',PointSize='11',Justification='LeftJustified'),
  style('Статья',ROOT,'11',FontStyle='Bold',PointSize='11.5',FirstLineIndent='14.173228346456694',Justification='LeftJustified',Hyphenation='false'),
  style('Подзаголовок',BODY,'16.8',FontStyle='Bold',PointSize='14',**CE),
  style('сноска',O10,'9.8',PointSize='9'),style('сноска ЦЕНТР',O10,'7',PointSize='7',**CE),
@@ -205,8 +206,8 @@ s=re.sub(r'\s*<(Hyperlink|HyperlinkPageDestination|HyperlinkURLDestination|Hyper
 s=re.sub(r'StoryList="[^"]*"','StoryList="%s"'%' '.join(stories+['u8f']),s,1); s=re.sub(r' Name="[^"]*\.indd"',' Name="%s.indd"'%NAME,s,1)
 s=re.sub(r'\s*<idPkg:(Spread|Story) src="[^"]*" />','',s)
 sec=re.search(r'<Section Self="ub2".*?</Section>',s,re.S).group()
-s1=re.sub(r' Length="\d+" AlternateLayoutLength="\d+"',' Length="10" AlternateLayoutLength="20"',sec,1); s1=re.sub(r'AlternateLayout="[^"]*"','AlternateLayout="190x270"',s1,1); s1=re.sub(r'PageStart="[^"]*"','PageStart="%s"'%pid(1),s1,1)
-s2='<Section Self="u6701" Length="10" Name="" ContinueNumbering="false" IncludeSectionPrefix="false" PageNumberStart="23" Marker="" PageStart="%s" SectionPrefix=""><Properties><PageNumberStyle type="enumeration">Arabic</PageNumberStyle></Properties></Section>'%pid(11)
+s1=re.sub(r' Length="\d+" AlternateLayoutLength="\d+"',' Length="11" AlternateLayoutLength="20"',sec,1); s1=re.sub(r'AlternateLayout="[^"]*"','AlternateLayout="190x270"',s1,1); s1=re.sub(r'PageStart="[^"]*"','PageStart="%s"'%pid(1),s1,1)
+s2='<Section Self="u6701" Length="9" Name="" ContinueNumbering="false" IncludeSectionPrefix="false" PageNumberStart="%d" Marker="" PageStart="%s" SectionPrefix=""><Properties><PageNumberStyle type="enumeration">Arabic</PageNumberStyle></Properties></Section>'%(S0,pid(12))
 s=s.replace(sec,s1+'\n\t'+s2)
 i=re.search(r'\s*<idPkg:BackingStory',s).start()
 s=s[:i]+''.join('\n\t<idPkg:Spread src="Spreads/Spread_%s.xml" />'%f for f in files)+s[i:]
