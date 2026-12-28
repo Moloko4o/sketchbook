@@ -80,6 +80,7 @@ def image(x):
      '<Image Self="%si" ActualPpi="300 300" EffectivePpi="%d %d" ImageRenderingIntent="UseColorSettings" LocalDisplaySetting="Default" ImageTypeName="$ID/TIFF" AppliedObjectStyle="ObjectStyle/$ID/[None]" ItemTransform="%.8f 0 0 %.8f 0 %s" Visible="true" Name="$ID/"><Properties><Profile type="string">$ID/None</Profile><GraphicBounds Left="0" Top="0" Right="%s" Bottom="%s" /></Properties>'
      '<Link Self="%sl" AssetURL="$ID/" AssetID="$ID/" LinkResourceURI="file:Links/%s" LinkResourceFormat="$ID/TIFF" StoredState="Normal" LinkClassID="35906" LinkClientID="257" LinkResourceModified="false" LinkObjectModified="false" ShowInUI="true" CanEmbed="true" CanUnembed="true" CanPackage="true" ImportPolicy="NoAutoImport" ExportPolicy="NoAutoExport" /></Image></Rectangle>')%(u,f,pts(TW,h),u,round(300/k),round(300/k),k,k,num(-h),num(W_*.24),num(H_*.24),u,f),h
 # ---------- одна цепочка: содержание, список сокращений, текст
+CH=[]   # главы: (первая полоса, абзацы)
 B=[psr('Заголовок основной',csr('<Content>ОГЛАВЛЕНИЕ</Content>')+csr(BR)),EMP(1)]
 TAB='<TabList type="list"><ListItem type="record"><Alignment type="enumeration">RightAlign</Alignment><AlignmentCharacter type="string">.</AlignmentCharacter><Leader type="string">.</Leader><Position type="unit">%s</Position></ListItem></TabList>'%num(TW)
 for l,s,p in TOC:
@@ -95,9 +96,9 @@ for i,(l,s,p) in enumerate(TOC):
         q=re.match(r'§\D*([\d.]+)',s); k=[x['k'] for x in M if x.get('h')=='p' and re.match(r'§\s*'+re.escape(q[1]),x['tx'])][0]
     dest[k]=i
 assert len(dest)==len(TOC)
-prev=None; seq=[x for x in M if x['k']>=263]
+ST_=[3]; seq=[x for x in M if x['k']>=263]; prev=None
 for i,x in enumerate(seq):
-    last=i==len(seq)-1; br='' if last else csr(BR)
+    last=i==len(seq)-1 or seq[i+1].get('h')=='g'; br='' if last else csr(BR)
     if x['t']=='t':
         B.append(psr(BODY,csr(table(x))+br,FirstLineIndent='0',Justification='LeftAlign',SpaceAfter='6',SpaceBefore='0' if x['k']<306 else '3',**({'KeepWithNext':'1'} if x['notes'] else {})))
         for q,t in enumerate(x['notes']):
@@ -113,7 +114,8 @@ for i,x in enumerate(seq):
     if x['k'] in dest:
         nm='toc_%03d'%dest[x['k']]; mark=csr('<HyperlinkTextDestination Self="HyperlinkTextDestination/%s" Name="%s" Hidden="false" DestinationUniqueKey="%d" />'%(nm,nm,dest[x['k']]+1))
     if h=='g':
-        B.append(psr('Заголовок основной',mark+runs(R,{})+br,StartParagraph='NextPage')); B.append(EMP(3))
+        CH.append(B); B=[]; ST_.append(PG[key(x['tx'])])
+        B.append(psr('Заголовок основной',mark+runs(R,{})+br)); B.append(EMP(2))
     elif h=='p':
         if prev!='g': B.append(EMP(3))
         B.append(psr('Заголовок',mark+runs(R,{})+br)); B.append(EMP(3))
@@ -131,8 +133,15 @@ for i,x in enumerate(seq):
         B.append(psr(BODY,runs(R,{'Tracking':'-12'} if x['k'] in TIGHT else {})+br,**a))
     prev=h or 'x'
 for f in os.listdir(D+'/Stories'): os.remove(D+'/Stories/'+f)
-wr('Stories/Story_u8bb2f.xml',story('u8bb2f',''.join(B)))
-stories=['u8bb2f']
+CH.append(B)
+CH[0][-1]=CH[0][-1][::-1].replace(csr(BR,PointSize='11',Leading=13)[::-1],'',1)[::-1]   # без пустого абзаца в конце оглавления
+assert ST_==sorted(ST_) and len(set(ST_))==len(CH)
+stories=[]; own={}
+for q,(s0,b_) in enumerate(zip(ST_,CH)):
+    sid='u8b%03x'%q; stories.append(sid); wr('Stories/Story_%s.xml'%sid,story(sid,''.join(b_)))
+    e0=ST_[q+1]-1 if q+1<len(ST_) else ITOGO
+    for n in range(s0,e0+1): own[n]=(sid,n==s0,n==e0)
+print('цепочек',len(CH),'самая длинная',max(b-a for a,b in zip(ST_,ST_[1:]+[ITOGO+1])),'полос')
 # ---------- фреймы
 def rect(x0,y0,x1,y1): return ''.join('<PathPointType Anchor="%s %s" LeftDirection="%s %s" RightDirection="%s %s" />'%((num(a),num(b))*3) for a,b in((x0,y0),(x0,y1),(x1,y1),(x1,y0)))
 def frame(i,st,x0,y0,w,h,prev='n',nxt='n',vj='TopAlign'):
@@ -190,7 +199,7 @@ for grp in [[1]]+[[a,a+1] for a in range(2,LAST,2)]+[[LAST]]:
         if n<3: g=re.sub(r'AppliedMaster="[^"]*"','AppliedMaster="n"',g,1)
         b+=g
     for n in grp:
-        b+=FR.get(n) or (frame(fid(n),'u8bb2f',-PW+OUT if n%2==0 else IN,TOP-PH/2,TW,FHH,fid(n-1),fid(n+1)))
+        b+=FR.get(n) or (frame(fid(n),own[n][0],-PW+OUT if n%2==0 else IN,TOP-PH/2,TW,FHH,'n' if own[n][1] else fid(n-1),'n' if own[n][2] else fid(n+1)).replace('Name="$ID/"','Name="OSN"',1))
     wr('Spreads/Spread_%s.xml'%sid,HD+'<idPkg:Spread %s>'%PK+h+b+'</Spread></idPkg:Spread>'); files.append(sid); k+=1
 # ---------- стили: только стили макета, параметры сняты с .indd
 import sty
@@ -233,7 +242,7 @@ wr('Resources/Styles.xml',s)
 p=rd('Resources/Preferences.xml')
 p=re.sub(r'PageHeight="[^"]*" PageWidth="[^"]*"','PageHeight="%s" PageWidth="%s"'%(num(PH),num(PW)),p,1)
 p=p.replace('FootnoteTextStyle="ParagraphStyle/Сноска+"','FootnoteTextStyle="ParagraphStyle/сноска"').replace('ParagraphStyle="ParagraphStyle/Центр"','ParagraphStyle="ParagraphStyle/$ID/[No paragraph style]"')
-fo=re.search(r'<FootnoteOption [^>]*>',p).group(); f2=fo.replace('SpaceBetween="0"','SpaceBetween="2"').replace(' Spacer="0"',' Spacer="8"').replace(' RuleLineWeight="1"',' RuleLineWeight="0.5"').replace('NoSplitting="false"','NoSplitting="true"')
+fo=re.search(r'<FootnoteOption [^>]*>',p).group(); f2=fo.replace('SpaceBetween="0"','SpaceBetween="2"').replace(' Spacer="0"',' Spacer="8"').replace(' RuleLineWeight="1"',' RuleLineWeight="0.5"')
 p=p.replace(fo,f2); wr('Resources/Preferences.xml',p)
 # ---------- designmap
 s=rd('designmap.xml')
@@ -246,7 +255,7 @@ s=s.replace(sec,s1)
 i=re.search(r'\s*<idPkg:BackingStory',s).start()
 s=s[:i]+''.join('\n\t<idPkg:Spread src="Spreads/Spread_%s.xml" />'%f for f in files)+s[i:]
 s=s.replace('</Document>',''.join('\t<idPkg:Story src="Stories/Story_%s.xml" />\n'%f for f in stories)+'</Document>'); wr('designmap.xml',s)
-md=rd('META-INF/metadata.xml'); md=re.sub(r'<dc:title>.*?</dc:title>','<dc:title><rdf:Alt><rdf:li xml:lang="x-default">%s</rdf:li></rdf:Alt></dc:title>'%NAME,md,flags=re.S); md=re.sub(r'<xmp:PageInfo>.*?</xmp:PageInfo>','',md,flags=re.S); wr('META-INF/metadata.xml',md)
+md=rd('META-INF/metadata.xml'); md=re.sub(r'<dc:title>.*?</dc:title>','<dc:title><rdf:Alt><rdf:li xml:lang="x-default">%s</rdf:li></rdf:Alt></dc:title>'%NAME,md,flags=re.S); md=re.sub(r'<xmp:PageInfo>.*?</xmp:PageInfo>','',md,flags=re.S); md=re.sub(r'<(xmpMM:History|xmpMM:Ingredients|xmpMM:Pantry|xmpMM:Manifest|photoshop:DocumentAncestors|xmp:Thumbnails)>.*?</\1>','',md,flags=re.S); print('метаданные',len(md)); wr('META-INF/metadata.xml',md)
 os.makedirs('kniga/Links',exist_ok=True); o='kniga/Morskoe_predprinimatelstvo.idml'
 with zipfile.ZipFile(o,'w') as Z:
     Z.writestr(zipfile.ZipInfo('mimetype'),rd('mimetype').strip(),zipfile.ZIP_STORED)

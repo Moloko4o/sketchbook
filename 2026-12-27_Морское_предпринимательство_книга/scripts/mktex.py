@@ -66,9 +66,9 @@ PRE=r'''\documentclass{article}
 \usepackage{polyglossia}\setdefaultlanguage{russian}\setotherlanguage{english}
 \usepackage[bottom,perpage,hang]{footmisc}
 \defaultfontfeatures{}
-\setmainfont{KD-Regular.ttf}[Path=fonts/,BoldFont=KD-Bold.ttf,ItalicFont=KD-Italic.ttf,BoldItalicFont=KD-BoldItalic.ttf,WordSpace={1,1.2,0.75}]
-\newfontfamily\cyrillicfont{KD-Regular.ttf}[Path=fonts/,BoldFont=KD-Bold.ttf,ItalicFont=KD-Italic.ttf,BoldItalicFont=KD-BoldItalic.ttf,WordSpace={1,1.2,0.75}]
-\newfontfamily\KE{KE-Regular.ttf}[Path=fonts/,BoldFont=KE-Bold.ttf,ItalicFont=KE-Italic.ttf,BoldItalicFont=KE-BoldItalic.ttf,WordSpace={1,1.2,0.75}]
+\setmainfont{KD-Regular.ttf}[Path=cam/,BoldFont=KD-Bold.ttf,ItalicFont=KD-Italic.ttf,BoldItalicFont=KD-BoldItalic.ttf,WordSpace={1,1.2,0.75}]
+\newfontfamily\cyrillicfont{KD-Regular.ttf}[Path=cam/,BoldFont=KD-Bold.ttf,ItalicFont=KD-Italic.ttf,BoldItalicFont=KD-BoldItalic.ttf,WordSpace={1,1.2,0.75}]
+\newfontfamily\KE{KE-Regular.ttf}[Path=cam/,BoldFont=KE-Bold.ttf,ItalicFont=KE-Italic.ttf,BoldItalicFont=KE-BoldItalic.ttf,WordSpace={1,1.2,0.75}]
 \newcommand\fs[2]{\fontsize{#1bp}{#2bp}\selectfont}
 \renewcommand\normalsize{\fs{11.5}{14}}\renewcommand\footnotesize{\fs{9}{9.8}}
 \normalsize
