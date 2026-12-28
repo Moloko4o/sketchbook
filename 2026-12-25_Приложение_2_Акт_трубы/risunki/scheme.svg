@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="132pt" height="128.25pt" viewBox="0 0 132 128.25">
+<g fill="none" stroke="black" stroke-linecap="butt" stroke-linejoin="miter">
+<path d="M5.981 7.388 L36.034 7.388 L36.034 33.739 L5.981 33.739 Z" stroke-width="0.9"/>
+<path d="M5.981 7.388 L36.034 33.739" stroke-width="0.9"/>
+<path d="M36.034 7.388 L5.981 33.739" stroke-width="0.9"/>
+<path d="M13.867 33.739 L13.867 83.132 L36.034 83.132 L36.034 33.739" stroke-width="0.9"/>
+<path d="M13.867 48.576 L36.034 48.576" stroke-width="0.9"/>
+<path d="M13.867 33.739 L36.034 48.576" stroke-width="0.9"/>
+<path d="M36.034 33.739 L13.867 48.576" stroke-width="0.9"/>
+<path d="M13.867 48.576 L36.034 83.132" stroke-width="0.9"/>
+<path d="M36.034 48.576 L13.867 83.132" stroke-width="0.9"/>
+<path d="M36.034 83.132 L29.194 102.6 L13.867 83.132" stroke-width="0.9"/>
+<path d="M29.194 102.6 L29.194 114.032 L40.349 114.032 L51.624 110.016" stroke-width="0.9"/>
+<ellipse cx="51.955" cy="109.843" rx="7.69" ry="3.823" stroke-width="0.9"/>
+<path d="M51.955 113.667 L67.987 113.667" stroke-width="0.9"/>
+<path d="M77.448 6.662 L107.914 6.662 L123.907 125.061 L66.979 125.061 Z" stroke-width="0.9"/>
+</g>
+</svg>
