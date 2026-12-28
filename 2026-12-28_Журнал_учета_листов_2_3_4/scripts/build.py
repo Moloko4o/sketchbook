@@ -308,7 +308,7 @@ def build_pdf(first_no, path, title):
 if __name__ == "__main__":
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
     first = 4705
-    for no in (2, 3):
+    for no in (2, 3, 4):
         base = os.path.join(HERE, "out", f"Zhurnal_ucheta_listov_{no}")
         build(no, first, base + ".idml")
         last = build_pdf(first, base + ".pdf", f"Журнал предварительного учета листов № {no}")
