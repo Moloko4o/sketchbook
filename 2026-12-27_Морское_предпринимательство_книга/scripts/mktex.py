@@ -64,7 +64,7 @@ PRE=r'''\documentclass{article}
 \usepackage[paperwidth=190mm,paperheight=270mm,left=20mm,right=17mm,top=15mm,textheight=660.47bp,twoside,footskip=20.4bp,headheight=0pt,headsep=0pt]{geometry}
 \usepackage{fontspec,longtable,array,needspace,tikz,graphicx}
 \usepackage{polyglossia}\setdefaultlanguage{russian}\setotherlanguage{english}
-\usepackage[bottom,perpage,hang]{footmisc}
+\usepackage[bottom,hang]{footmisc}
 \defaultfontfeatures{}
 \setmainfont{KD-Regular.ttf}[Path=cam/,BoldFont=KD-Bold.ttf,ItalicFont=KD-Italic.ttf,BoldItalicFont=KD-BoldItalic.ttf,WordSpace={1,1.2,0.75}]
 \newfontfamily\cyrillicfont{KD-Regular.ttf}[Path=cam/,BoldFont=KD-Bold.ttf,ItalicFont=KD-Italic.ttf,BoldItalicFont=KD-BoldItalic.ttf,WordSpace={1,1.2,0.75}]
@@ -139,7 +139,7 @@ def table(x):
         q=[]; c=0; st={y['c']:y for y in r}; op=set()
         while c<n:
             if c in st:
-                y=st[c]; z='\\par '.join(('\\centering\\arraybackslash %s' if j=='center' or ri<x['hdr'] else '%s')%tr(R,False,True) for R,j in y['P'])
+                y=st[c]; z='\\par '.join(('\\centering\\arraybackslash %s' if j=='center' or ri<x['hdr'] else '%s')%tr(R,True,True) for R,j in y['P'])
                 if y['cs']>1: z='\\multicolumn{%d}{%s>{\\RR}p{%.2fbp}|}{%s}'%(y['cs'],'|' if c==0 else '',sum(w[c:c+y['cs']])-8.5,z)
                 if y['rs']>1:
                     for d in range(c,c+y['cs']): cov[d]=y['r']+y['rs']-1

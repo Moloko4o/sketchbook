@@ -5,7 +5,7 @@ from mktex import *; import front
 SRC='torm'; D='idml'; shutil.rmtree(D,ignore_errors=True); shutil.copytree(SRC,D)
 PG=json.load(open('pages.json')); S0=next(v for k,v in PG.items() if k.startswith('РАЗДЕЛIТЕОР'))
 MMU=72/25.4; PW=190*MMU; PH=270*MMU; TW=153*MMU; FHH=233*MMU; IN=20*MMU; OUT=17*MMU; TOP=15*MMU
-NAME='Морское предпринимательство 2027'; ITOGO=int(sys.argv[1])
+NAME='Морское предпринимательство 2027'; ITOGO=int(sys.argv[1]); ONE=len(sys.argv)>2; FNN=[]   # ONE – одна цепочка с автоматической нумерацией сносок
 NOC='CharacterStyle/$ID/[No character style]'; BODY='Основной ЭТОТ'
 num=lambda v:('%.4f'%v).rstrip('0').rstrip('.')
 HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -30,12 +30,16 @@ def text(t,f,a):
     if p<len(t): o+=csr('<Content>%s</Content>'%escape(t[p:]),f,**a)
     return o
 BR='<Br />'
+HID='CharacterStyle/Сноска автономер (скрыт)'; NUM='CharacterStyle/Номер сноски'
+def cs_(st,t): return '<CharacterStyleRange AppliedCharacterStyle="%s"><Content>%s</Content></CharacterStyleRange>'%(st,t)
 def fnote(i):
     ps=FN[i] or [[]]; o=''
     for j,p in enumerate(ps):
-        pre=csr('<Content><?ACE 4?></Content>',Position='Superscript')+csr('<Content> </Content>') if j==0 else ''
+        pre=(csr('<Content><?ACE 4?></Content>',Position='Superscript') if ONE else cs_(HID,'<?ACE 4?>')+cs_(NUM,str(len(FNN)+1)))+csr('<Content> </Content>') if j==0 else ''
         o+='<ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/сноска">%s%s</ParagraphStyleRange>'%(pre+runs(p,{}),csr(BR) if j+1<len(ps) else '')
-    return csr('<Footnote>%s</Footnote>'%o,Position='Superscript')
+    FNN.append(i)
+    if ONE: return csr('<Footnote>%s</Footnote>'%o,Position='Superscript')
+    return '<CharacterStyleRange AppliedCharacterStyle="%s"><Footnote>%s</Footnote></CharacterStyleRange>'%(HID,o)+cs_(NUM,str(len(FNN)))
 def runs(R,a):
     o=''
     for t,f in R:
@@ -82,13 +86,23 @@ def image(x):
 # ---------- одна цепочка: содержание, список сокращений, текст
 CH=[]   # главы: (первая полоса, абзацы)
 B=[psr('Заголовок основной',csr('<Content>ОГЛАВЛЕНИЕ</Content>')+csr(BR)),EMP(1)]
-TAB='<TabList type="list"><ListItem type="record"><Alignment type="enumeration">RightAlign</Alignment><AlignmentCharacter type="string">.</AlignmentCharacter><Leader type="string">.</Leader><Position type="unit">%s</Position></ListItem></TabList>'%num(TW)
-for l,s,p in TOC:
-    a=dict(FirstLineIndent='0',RightIndent='28',LastLineIndent='-28',Justification='LeftJustified',Hyphenation='false')
-    if l==2: a['LeftIndent']='17'
-    if l==0: a.update(SpaceBefore='3',KeepWithNext='1')
-    if l==1: a.update(KeepWithNext='1')
-    B.append(psr(BODY,csr('<Content>%s</Content>'%escape(s.replace('§\u00a0','§\u202f')+'\t'+str(pg(PG,s))),'' if l==2 else 'b',PointSize='11',Leading=13)+csr(BR,PointSize='11',Leading=13),TAB,**a))
+NW=22.0; CW=TW-NW
+TAB='<TabList type="list"><ListItem type="record"><Alignment type="enumeration">RightAlign</Alignment><AlignmentCharacter type="string">.</AlignmentCharacter><Leader type="string">.</Leader><Position type="unit">%s</Position></ListItem></TabList>'%num(CW)
+def toctable():
+    T='u790000'; L=['<Table Self="%s" HeaderRowCount="0" FooterRowCount="0" TextTopInset="0" TextLeftInset="0" TextBottomInset="0" TextRightInset="0" ClipContentToTextCell="false" BodyRowCount="%d" ColumnCount="2" AppliedTableStyle="TableStyle/$ID/[No table style]" TableDirection="LeftToRightDirection">'%(T,len(TOC))]
+    for i,(l,s,p) in enumerate(TOC): L.append('<Row Self="%sRow%d" Name="%d" SingleRowHeight="13" MinimumHeight="3" AutoGrow="true"%s />'%(T,i,i,' KeepWithNextRow="true"' if l<2 else ''))
+    for i,w in enumerate((CW,NW)): L.append('<Column Self="%sColumn%d" Name="%d" SingleColumnWidth="%.4f" />'%(T,i,i,w))
+    e=''.join(' %sEdgeStrokeWeight="0"'%q for q in('Left','Right','Top','Bottom'))
+    for i,(l,s,p) in enumerate(TOC):
+        b='' if l==2 else 'b'; ins='TextTopInset="%s" TextLeftInset="0" TextBottomInset="0" TextRightInset="0" ClipContentToTextCell="false"'%('3' if l==0 else '0')
+        a=dict(FirstLineIndent='0',RightIndent='6',LastLineIndent='-6',Hyphenation='false',Justification='LeftJustified')
+        if l==2: a['LeftIndent']='17'
+        A=psr(BODY,csr('<Content>%s\t</Content>'%escape(s.replace('§\u00a0','§\u202f')),b,PointSize='11',Leading=13),TAB,**a)
+        N=psr(BODY,csr('<Content>%s</Content>'%pg(PG,s),b,PointSize='11',Leading=13),FirstLineIndent='0',Hyphenation='false',Justification='RightAlign')
+        for c,z in enumerate((A,N)):
+            L.append('<Cell Self="%si%d" Name="%d:%d" RowSpan="1" ColumnSpan="1" CellType="TextTypeCell" %s AppliedCellStyle="CellStyle/$ID/[None]" AppliedCellStylePriority="0"%s VerticalJustification="BottomAlign">%s</Cell>'%(T,2*i+c,c,i,ins,e,z))
+    return ''.join(L)+'</Table>'
+B.append(psr(BODY,csr(toctable())+(csr(BR) if ONE else ''),FirstLineIndent='0',Justification='LeftAlign'))
 kk={key(x['tx']):x['k'] for x in M if x.get('h')}; dest={}
 for i,(l,s,p) in enumerate(TOC):
     k=kk.get(key(s))
@@ -98,7 +112,7 @@ for i,(l,s,p) in enumerate(TOC):
 assert len(dest)==len(TOC)
 ST_=[3]; seq=[x for x in M if x['k']>=263]; prev=None
 for i,x in enumerate(seq):
-    last=i==len(seq)-1 or seq[i+1].get('h')=='g'; br='' if last else csr(BR)
+    last=i==len(seq)-1 or (not ONE and seq[i+1].get('h')=='g'); br='' if last else csr(BR)
     if x['t']=='t':
         B.append(psr(BODY,csr(table(x))+br,FirstLineIndent='0',Justification='LeftAlign',SpaceAfter='6',SpaceBefore='0' if x['k']<306 else '3',**({'KeepWithNext':'1'} if x['notes'] else {})))
         for q,t in enumerate(x['notes']):
@@ -114,8 +128,8 @@ for i,x in enumerate(seq):
     if x['k'] in dest:
         nm='toc_%03d'%dest[x['k']]; mark=csr('<HyperlinkTextDestination Self="HyperlinkTextDestination/%s" Name="%s" Hidden="false" DestinationUniqueKey="%d" />'%(nm,nm,dest[x['k']]+1))
     if h=='g':
-        CH.append(B); B=[]; ST_.append(PG[key(x['tx'])])
-        B.append(psr('Заголовок основной',mark+runs(R,{})+br)); B.append(EMP(2))
+        (None if ONE else (CH.append(B),ST_.append(PG[key(x['tx'])]))); B=B if ONE else []
+        B.append(psr('Заголовок основной',mark+runs(R,{})+br,**({'StartParagraph':'NextPage'} if ONE else {}))); B.append(EMP(2))
     elif h=='p':
         if prev!='g': B.append(EMP(3))
         B.append(psr('Заголовок',mark+runs(R,{})+br)); B.append(EMP(3))
@@ -134,7 +148,6 @@ for i,x in enumerate(seq):
     prev=h or 'x'
 for f in os.listdir(D+'/Stories'): os.remove(D+'/Stories/'+f)
 CH.append(B)
-CH[0][-1]=CH[0][-1][::-1].replace(csr(BR,PointSize='11',Leading=13)[::-1],'',1)[::-1]   # без пустого абзаца в конце оглавления
 assert ST_==sorted(ST_) and len(set(ST_))==len(CH)
 stories=[]; own={}
 for q,(s0,b_) in enumerate(zip(ST_,CH)):
@@ -235,15 +248,19 @@ ST=[style(BODY,O10),style('ЦИТАТА',BODY,'13',PointSize='11'),style('Сти
  style('курсив',O10,'10',FontStyle='Italic',PointSize='9',**CE),style('подпись рисунок',O10,'11',FontStyle='Italic',PointSize='9',**CE)]
 s=s[:i]+np_+nm_+base+''.join(ST)+s[j:]
 s=re.sub(r'(<TOCStyle [^>]*>).*?</TOCStyle>',lambda m_:m_[1][:-1]+' />' if not m_[1].endswith('/>') else m_[1],s,flags=re.S)
+FS='<CharacterStyle Self="CharacterStyle/%s" Name="%s" Imported="false" SplitDocument="false" EmitCss="true" StyleUniqueId="$ID/" IncludeClass="true" ExtendedKeyboardShortcut="0 0 0" KeyboardShortcut="0 0" %s><Properties><BasedOn type="string">$ID/[No character style]</BasedOn><PreviewColor type="enumeration">Nothing</PreviewColor></Properties></CharacterStyle>'
 KC=('$ID/[No character style]','Стиль символа 1','Стиль символа 2','Стиль символа 3','Стиль символа 4','Знак сноски','Гиперссылка')
 s=re.sub(r'\s*<CharacterStyle Self="CharacterStyle/([^"]*)".*?</CharacterStyle>',lambda m_:m_[0] if m_[1] in KC else '',s,flags=re.S)
+s=s.replace('</RootCharacterStyleGroup>',FS%('Сноска автономер (скрыт)','Сноска автономер (скрыт)','PointSize="0.1" FillColor="Swatch/None" Tracking="0" ')+FS%('Номер сноски','Номер сноски','Position="Superscript" ')+'</RootCharacterStyleGroup>')
 wr('Resources/Styles.xml',s)
 # ---------- настройки документа
 p=rd('Resources/Preferences.xml')
 p=re.sub(r'PageHeight="[^"]*" PageWidth="[^"]*"','PageHeight="%s" PageWidth="%s"'%(num(PH),num(PW)),p,1)
 p=p.replace('FootnoteTextStyle="ParagraphStyle/Сноска+"','FootnoteTextStyle="ParagraphStyle/сноска"').replace('ParagraphStyle="ParagraphStyle/Центр"','ParagraphStyle="ParagraphStyle/$ID/[No paragraph style]"')
 fo=re.search(r'<FootnoteOption [^>]*>',p).group(); f2=fo.replace('SpaceBetween="0"','SpaceBetween="2"').replace(' Spacer="0"',' Spacer="8"').replace(' RuleLineWeight="1"',' RuleLineWeight="0.5"')
-p=p.replace(fo,f2); wr('Resources/Preferences.xml',p)
+p=p.replace(fo,f2); p=re.sub(r'(<RestartNumbering type="enumeration">)\w+',r'\1DontRestart',p)
+if not ONE: p=re.sub(r'FootnoteMarkerStyle="[^"]*"','FootnoteMarkerStyle="%s"'%HID,p)
+print('сносок',len(FNN)); wr('Resources/Preferences.xml',p)
 # ---------- designmap
 s=rd('designmap.xml')
 s=re.sub(r'\s*<(Hyperlink|HyperlinkPageDestination|HyperlinkURLDestination|HyperlinkPageItemSource|Bookmark|HyperlinkExternalPageDestination|CrossReferenceFormat) Self=(?:[^>]*/>|.*?</\1>)','',s,flags=re.S)
@@ -256,7 +273,7 @@ i=re.search(r'\s*<idPkg:BackingStory',s).start()
 s=s[:i]+''.join('\n\t<idPkg:Spread src="Spreads/Spread_%s.xml" />'%f for f in files)+s[i:]
 s=s.replace('</Document>',''.join('\t<idPkg:Story src="Stories/Story_%s.xml" />\n'%f for f in stories)+'</Document>'); wr('designmap.xml',s)
 md=rd('META-INF/metadata.xml'); md=re.sub(r'<dc:title>.*?</dc:title>','<dc:title><rdf:Alt><rdf:li xml:lang="x-default">%s</rdf:li></rdf:Alt></dc:title>'%NAME,md,flags=re.S); md=re.sub(r'<xmp:PageInfo>.*?</xmp:PageInfo>','',md,flags=re.S); md=re.sub(r'<(xmpMM:History|xmpMM:Ingredients|xmpMM:Pantry|xmpMM:Manifest|photoshop:DocumentAncestors|xmp:Thumbnails)>.*?</\1>','',md,flags=re.S); print('метаданные',len(md)); wr('META-INF/metadata.xml',md)
-os.makedirs('kniga/Links',exist_ok=True); o='kniga/Morskoe_predprinimatelstvo.idml'
+os.makedirs('kniga/Links',exist_ok=True); o='kniga/Morskoe_predprinimatelstvo%s.idml'%('_odna_cepochka' if ONE else '')
 with zipfile.ZipFile(o,'w') as Z:
     Z.writestr(zipfile.ZipInfo('mimetype'),rd('mimetype').strip(),zipfile.ZIP_STORED)
     for r,_,fs in os.walk(D):

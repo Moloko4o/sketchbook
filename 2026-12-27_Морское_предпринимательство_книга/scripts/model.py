@@ -107,8 +107,6 @@ for e in d.element.body:
                 P=[]
                 for q in tc.findall(qn('w:p')):
                     R=norm(runs(q,d.part)); j=q.pPr.find(qn('w:jc')) if q.pPr is not None else None
-                    for z in R:
-                        if z[1]=='fn': notes.append(z[0]); z[0]='%d)'%len(notes); z[1]='s'
                     if R: P.append((R,j.get(qn('w:val')) if j is not None else ''))
                 if v is not None and v.get(qn('w:val'))!='restart' and c in act:
                     act[c]['rs']+=1; act[c]['P']+=P

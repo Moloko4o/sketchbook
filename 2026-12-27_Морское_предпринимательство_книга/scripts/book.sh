@@ -1,5 +1,5 @@
 python3 -c "exec(open('model.py').read())" >/dev/null
-for i in 1 2; do python3 full.py; xelatex -interaction=nonstopmode full.tex >/dev/null; python3 pages.py >/dev/null; done
+for i in 1 2 3; do python3 full.py; xelatex -interaction=nonstopmode full.tex >/dev/null; python3 pages.py >/dev/null; done
 grep -a ITOGO full.log
 python3 mkfront.py; xelatex -interaction=nonstopmode front.tex >/dev/null; xelatex -interaction=nonstopmode front.tex >/dev/null
 python3 -W ignore mkbook.py $(cat itogo.json) && python3 chkbook.py kniga/*.idml
