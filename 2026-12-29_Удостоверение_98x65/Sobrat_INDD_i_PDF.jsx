@@ -1,0 +1,23 @@
+// Открывает все .idml из папки скрипта (журнал ТО АПС), сохраняет .indd и выгружает PDF.
+#target indesign
+(function () {
+    var dir = File($.fileName).parent;
+    var list = dir.getFiles("*.idml");
+    if (!list.length) { alert("Рядом со скриптом нет файлов .idml"); return; }
+    var names = ["[High Quality Print]", "[Высококачественная печать]", "[Press Quality]", "[Полиграфия высокого качества]"];
+    var preset = null;
+    for (var i = 0; i < names.length && !preset; i++) {
+        try { var p = app.pdfExportPresets.itemByName(names[i]); p.name; preset = p; } catch (e) {}
+    }
+    var report = [];
+    for (var f = 0; f < list.length; f++) {
+        var doc = app.open(list[f]);
+        var base = list[f].fsName.replace(/\.idml$/i, "");
+        doc.save(File(base + ".indd"));
+        if (preset) doc.exportFile(ExportFormat.PDF_TYPE, File(base + "_InDesign.pdf"), false, preset);
+        else doc.exportFile(ExportFormat.PDF_TYPE, File(base + "_InDesign.pdf"), false);
+        report.push(list[f].name + ": страниц " + doc.pages.length);
+        doc.close(SaveOptions.NO);
+    }
+    alert("Готово:\n" + report.join("\n"));
+})();

@@ -550,7 +550,8 @@ def build_idml(items, L, tpl, out, pfx="uak"):
     dp.set("PageWidth", f4(PW)); dp.set("PageHeight", f4(PH)); dp.set("PagesPerDocument", str(npages))
     dp.set("FacingPages", "false"); dp.set("PageOrientation", "Portrait")
     ps = dp.find("Properties/PageSize")
-    if ps is not None: ps.text = "A4"
+    if ps is not None: ps.text = "A4" if abs(PW - 595.2756) < 1 and abs(PH - 841.8898) < 1 else "Custom"
+    if PW > PH: dp.set("PageOrientation", "Landscape")
     mpp = px.find("MarginPreference")
     for k, v in (("Top", M["t"]), ("Bottom", M["b"]), ("Left", M["l"]), ("Right", M["r"])): mpp.set(k, f4(v))
     files["Resources/Preferences.xml"] = xmlb(px)
