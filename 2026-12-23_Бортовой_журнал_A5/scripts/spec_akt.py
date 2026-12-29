@@ -1,0 +1,496 @@
+# -*- coding: utf-8 -*-
+# SPEC: «Бортовой журнал автомобиля», блок, стр. 2 - «АКТ ПРИЕМА-ПЕРЕДАЧИ АВТОМОБИЛЯ».
+# Источник: src/blok.pdf, стр. 2 (стр. 3 - та же форма; в журнале 2 страницы акта, повторить эту спецификацию).
+# Перенос в шаблон A5. ТОЛЬКО ДАННЫЕ. Размеры - мм, кегли - pt.
+#
+# Система координат: x/y - мм от ЛЕВОГО ВЕРХНЕГО УГЛА страницы A5 (148x210), y вниз. Рабочая область шаблона
+#   12.7…135.3 x 12.7…197.3 (поля 12.7 со всех сторон). Все элементы внутри неё.
+# Элемент 'para' (одна строка = один элемент): runs [(текст, начертание)], baseline_mm - базовая линия;
+#   align 'L' - x_mm = точка набора; 'R' - x_right_mm = конец advance; 'C' - center_x_mm.
+#   _adv_* - справочно: границы/ширина строки по advance-метрикам Cambria (reportlab stringWidth).
+# Элемент 'rule' - линия заполнения (вместо «____» оригинала): x1_mm…x2_mm по оси y_mm = базовая + 0.6 мм,
+#   0.5 pt, чёрная. Текст «», «20», «г.», «/» - отдельными para. Зазор текст–линия 1.2 мм.
+# Шрифт оригинала - Times New Roman; заголовки - полужирные (Bold), остальное Regular. Цвет чёрный.
+# Тексты набраны по картинке буква в букву (регистр, пунктуация и опечатки оригинала сохранены).
+# Кегли: «АКТ» / «ПРИЕМА-ПЕРЕДАЧИ АВТОМОБИЛЯ» 12 pt Bold (по центру рабочей области), заголовки разделов
+#   10 pt Bold по центру, текст 9.5 pt Regular.
+# Шаг строк для записи 6.0 мм; от строки до следующего заголовка раздела 7.0, от заголовка до строки 5.8;
+#   «Сдал/Принял» - 8.0 после последней линии раздела 4 (последняя базовая 194.40).
+# Столбцы (как в оригинале): 1.3/1.5/1.7 - линии с общего x=42.83 до 61.00; правая колонка 1.4/1.6/1.8 с x=62.50,
+#   её линии - сразу после текста до 135.3 (в оригинале они тоже не в столбик); 2.1–2.6 - линии с общего x=70.16 (кроме 2.3 - сразу после текста, как в
+#   оригинале); 3.2/3.3 - с общего x=59.80. Доп. линия 1.1 - с отступом слева, как в оригинале.
+PAGE = {'W': 148, 'H': 210, 'orientation': 'portrait', 'margins': {'top': 12.7, 'bottom': 12.7, 'left': 12.7, 'right': 12.7}}
+FONT = 'Cambria'
+RULE_PT = 0.5
+ELEMENTS = []
+
+ELEMENTS.append({'type': 'para',
+ 'id': 'h01',
+ 'runs': [('АКТ', 'Bold')],
+ 'font': 'Cambria',
+ 'pt': 12.0,
+ 'color': (0, 0, 0),
+ 'align': 'C',
+ 'baseline_mm': 16.2,
+ 'center_x_mm': 74.0,
+ '_adv_left_mm': 69.84,
+ '_adv_right_mm': 78.16,
+ '_adv_width_mm': 8.32})
+ELEMENTS.append({'type': 'para',
+ 'id': 'h02',
+ 'runs': [('ПРИЕМА-ПЕРЕДАЧИ АВТОМОБИЛЯ', 'Bold')],
+ 'font': 'Cambria',
+ 'pt': 12.0,
+ 'color': (0, 0, 0),
+ 'align': 'C',
+ 'baseline_mm': 21.3,
+ 'center_x_mm': 74.0,
+ '_adv_left_mm': 38.34,
+ '_adv_right_mm': 109.66,
+ '_adv_width_mm': 71.32})
+ELEMENTS.append({'type': 'para',
+ 'id': 't03',
+ 'runs': [('«', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 27.8,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 14.33,
+ '_adv_width_mm': 1.63})
+ELEMENTS.append({'type': 'rule', 'id': 'r04', 'x1_mm': 14.63, 'x2_mm': 19.33, 'y_mm': 28.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't05',
+ 'runs': [('»', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 27.8,
+ 'x_mm': 19.63,
+ '_adv_right_mm': 21.27,
+ '_adv_width_mm': 1.63})
+ELEMENTS.append({'type': 'rule', 'id': 'r06', 'x1_mm': 22.47, 'x2_mm': 40.47, 'y_mm': 28.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't07',
+ 'runs': [('20', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 27.8,
+ 'x_mm': 41.67,
+ '_adv_right_mm': 45.38,
+ '_adv_width_mm': 3.71})
+ELEMENTS.append({'type': 'rule', 'id': 'r08', 'x1_mm': 46.58, 'x2_mm': 51.78, 'y_mm': 28.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't09',
+ 'runs': [('г.', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 27.8,
+ 'x_mm': 52.98,
+ '_adv_right_mm': 55.17,
+ '_adv_width_mm': 2.18})
+ELEMENTS.append({'type': 'para',
+ 'id': 't10',
+ 'runs': [('Показание спидометра', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 27.8,
+ 'x_mm': 64.18,
+ '_adv_right_mm': 99.27,
+ '_adv_width_mm': 35.09})
+ELEMENTS.append({'type': 'rule', 'id': 'r11', 'x1_mm': 100.47, 'x2_mm': 135.3, 'y_mm': 28.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 'h12',
+ 'runs': [('1. Комплектация автомобиля', 'Bold')],
+ 'font': 'Cambria',
+ 'pt': 10.0,
+ 'color': (0, 0, 0),
+ 'align': 'C',
+ 'baseline_mm': 34.2,
+ 'center_x_mm': 74.0,
+ '_adv_left_mm': 48.87,
+ '_adv_right_mm': 99.13,
+ '_adv_width_mm': 50.27})
+ELEMENTS.append({'type': 'para',
+ 'id': 't13',
+ 'runs': [('1.1. Автошины', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 40.0,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 35.0,
+ '_adv_width_mm': 22.3})
+ELEMENTS.append({'type': 'rule', 'id': 'r14', 'x1_mm': 37.0, 'x2_mm': 62.98, 'y_mm': 40.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't15',
+ 'runs': [('Состояние', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 40.0,
+ 'x_mm': 64.18,
+ '_adv_right_mm': 80.18,
+ '_adv_width_mm': 16.0})
+ELEMENTS.append({'type': 'rule', 'id': 'r16', 'x1_mm': 81.38, 'x2_mm': 135.3, 'y_mm': 40.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'rule', 'id': 'r17', 'x1_mm': 38.91, 'x2_mm': 135.3, 'y_mm': 46.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't18',
+ 'runs': [('1.2. Аккумуляторная батарея', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 52.0,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 57.08,
+ '_adv_width_mm': 44.38})
+ELEMENTS.append({'type': 'rule', 'id': 'r19', 'x1_mm': 58.28, 'x2_mm': 84.23, 'y_mm': 52.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't20',
+ 'runs': [('Состояние', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 52.0,
+ 'x_mm': 85.43,
+ '_adv_right_mm': 101.42,
+ '_adv_width_mm': 16.0})
+ELEMENTS.append({'type': 'rule', 'id': 'r21', 'x1_mm': 102.62, 'x2_mm': 135.3, 'y_mm': 52.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't22',
+ 'runs': [('1.3. Домкрат', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 58.0,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 31.78,
+ '_adv_width_mm': 19.08})
+ELEMENTS.append({'type': 'rule', 'id': 'r23', 'x1_mm': 42.83, 'x2_mm': 61.0, 'y_mm': 58.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't24',
+ 'runs': [('1.4. Знак аварийной остановки', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 58.0,
+ 'x_mm': 62.5,
+ '_adv_right_mm': 109.51,
+ '_adv_width_mm': 47.01})
+ELEMENTS.append({'type': 'rule', 'id': 'r25', 'x1_mm': 111.31, 'x2_mm': 135.3, 'y_mm': 58.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't26',
+ 'runs': [('1.5. Аптечка', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 64.0,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 31.09,
+ '_adv_width_mm': 18.39})
+ELEMENTS.append({'type': 'rule', 'id': 'r27', 'x1_mm': 42.83, 'x2_mm': 61.0, 'y_mm': 64.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't28',
+ 'runs': [('1.6. Буксировочный трос', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 64.0,
+ 'x_mm': 62.5,
+ '_adv_right_mm': 100.27,
+ '_adv_width_mm': 37.77})
+ELEMENTS.append({'type': 'rule', 'id': 'r29', 'x1_mm': 102.07, 'x2_mm': 135.3, 'y_mm': 64.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't30',
+ 'runs': [('1.7. Огнетушитель', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 70.0,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 40.83,
+ '_adv_width_mm': 28.13})
+ELEMENTS.append({'type': 'rule', 'id': 'r31', 'x1_mm': 42.83, 'x2_mm': 61.0, 'y_mm': 70.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't32',
+ 'runs': [('1.8. Балонный ключ', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 70.0,
+ 'x_mm': 62.5,
+ '_adv_right_mm': 92.82,
+ '_adv_width_mm': 30.32})
+ELEMENTS.append({'type': 'rule', 'id': 'r33', 'x1_mm': 94.62, 'x2_mm': 135.3, 'y_mm': 70.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't34',
+ 'runs': [('1.9. Инструмент', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 76.0,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 37.14,
+ '_adv_width_mm': 24.44})
+ELEMENTS.append({'type': 'rule', 'id': 'r35', 'x1_mm': 38.34, 'x2_mm': 135.3, 'y_mm': 76.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't36',
+ 'runs': [('1.10. Ключи от замка зажигания и дверных замков', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 82.0,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 89.92,
+ '_adv_width_mm': 77.22})
+ELEMENTS.append({'type': 'rule', 'id': 'r37', 'x1_mm': 92.12, 'x2_mm': 135.3, 'y_mm': 82.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't38',
+ 'runs': [('1.11. сигнализация', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 88.0,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 41.63,
+ '_adv_width_mm': 28.93})
+ELEMENTS.append({'type': 'rule', 'id': 'r39', 'x1_mm': 42.83, 'x2_mm': 135.3, 'y_mm': 88.6, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 'h40',
+ 'runs': [('2. Документация', 'Bold')],
+ 'font': 'Cambria',
+ 'pt': 10.0,
+ 'color': (0, 0, 0),
+ 'align': 'C',
+ 'baseline_mm': 95.0,
+ 'center_x_mm': 74.0,
+ '_adv_left_mm': 59.64,
+ '_adv_right_mm': 88.36,
+ '_adv_width_mm': 28.72})
+ELEMENTS.append({'type': 'para',
+ 'id': 't41',
+ 'runs': [('2.1. Свидетельство о регистрации', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 100.8,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 64.09,
+ '_adv_width_mm': 51.39})
+ELEMENTS.append({'type': 'rule', 'id': 'r42', 'x1_mm': 70.16, 'x2_mm': 135.3, 'y_mm': 101.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't43',
+ 'runs': [('2.2. Страховой полис', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 106.8,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 44.27,
+ '_adv_width_mm': 31.57})
+ELEMENTS.append({'type': 'rule', 'id': 'r44', 'x1_mm': 70.16, 'x2_mm': 135.3, 'y_mm': 107.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't45',
+ 'runs': [('2.3. Талон прохождения технического осмотра', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 112.8,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 83.73,
+ '_adv_width_mm': 71.03})
+ELEMENTS.append({'type': 'rule', 'id': 'r46', 'x1_mm': 85.73, 'x2_mm': 135.3, 'y_mm': 113.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't47',
+ 'runs': [('2.4. Руководство по эксплуатации', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 118.8,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 64.16,
+ '_adv_width_mm': 51.46})
+ELEMENTS.append({'type': 'rule', 'id': 'r48', 'x1_mm': 70.16, 'x2_mm': 135.3, 'y_mm': 119.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't49',
+ 'runs': [('2.5. правила страхования ТС', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 124.8,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 55.72,
+ '_adv_width_mm': 43.02})
+ELEMENTS.append({'type': 'rule', 'id': 'r50', 'x1_mm': 70.16, 'x2_mm': 135.3, 'y_mm': 125.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't51',
+ 'runs': [('2.6. Договор субаренды', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 130.8,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 48.37,
+ '_adv_width_mm': 35.67})
+ELEMENTS.append({'type': 'rule', 'id': 'r52', 'x1_mm': 70.16, 'x2_mm': 135.3, 'y_mm': 131.4, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 'h53',
+ 'runs': [('3. Внешний вид и состояние автомобиля', 'Bold')],
+ 'font': 'Cambria',
+ 'pt': 10.0,
+ 'color': (0, 0, 0),
+ 'align': 'C',
+ 'baseline_mm': 137.8,
+ 'center_x_mm': 74.0,
+ '_adv_left_mm': 39.29,
+ '_adv_right_mm': 108.71,
+ '_adv_width_mm': 69.43})
+ELEMENTS.append({'type': 'para',
+ 'id': 't54',
+ 'runs': [('3.1. Наличие дефектов по кузову', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 143.6,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 62.34,
+ '_adv_width_mm': 49.64})
+ELEMENTS.append({'type': 'rule', 'id': 'r55', 'x1_mm': 63.54, 'x2_mm': 135.3, 'y_mm': 144.2, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'rule', 'id': 'r56', 'x1_mm': 12.7, 'x2_mm': 135.3, 'y_mm': 150.2, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'rule', 'id': 'r57', 'x1_mm': 12.7, 'x2_mm': 135.3, 'y_mm': 156.2, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't58',
+ 'runs': [('3.2. Исправность работы ТС', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 161.6,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 54.8,
+ '_adv_width_mm': 42.1})
+ELEMENTS.append({'type': 'rule', 'id': 'r59', 'x1_mm': 59.8, 'x2_mm': 135.3, 'y_mm': 162.2, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't60',
+ 'runs': [('3.3. Остаток топлива в баке', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 167.6,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 54.34,
+ '_adv_width_mm': 41.64})
+ELEMENTS.append({'type': 'rule', 'id': 'r61', 'x1_mm': 59.8, 'x2_mm': 135.3, 'y_mm': 168.2, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 'h62',
+ 'runs': [('4. Место пересменки', 'Bold')],
+ 'font': 'Cambria',
+ 'pt': 10.0,
+ 'color': (0, 0, 0),
+ 'align': 'C',
+ 'baseline_mm': 174.6,
+ 'center_x_mm': 74.0,
+ '_adv_left_mm': 56.35,
+ '_adv_right_mm': 91.65,
+ '_adv_width_mm': 35.29})
+ELEMENTS.append({'type': 'rule', 'id': 'r63', 'x1_mm': 12.7, 'x2_mm': 135.3, 'y_mm': 181.0, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'rule', 'id': 'r64', 'x1_mm': 12.7, 'x2_mm': 135.3, 'y_mm': 187.0, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't65',
+ 'runs': [('Сдал', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 194.4,
+ 'x_mm': 12.7,
+ '_adv_right_mm': 19.97,
+ '_adv_width_mm': 7.27})
+ELEMENTS.append({'type': 'rule', 'id': 'r66', 'x1_mm': 21.17, 'x2_mm': 40.17, 'y_mm': 195.0, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't67',
+ 'runs': [('/', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 194.4,
+ 'x_mm': 40.47,
+ '_adv_right_mm': 42.11,
+ '_adv_width_mm': 1.64})
+ELEMENTS.append({'type': 'rule', 'id': 'r68', 'x1_mm': 43.31, 'x2_mm': 67.31, 'y_mm': 195.0, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't69',
+ 'runs': [('/', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 194.4,
+ 'x_mm': 67.61,
+ '_adv_right_mm': 69.25,
+ '_adv_width_mm': 1.64})
+ELEMENTS.append({'type': 'para',
+ 'id': 't70',
+ 'runs': [('Принял', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 194.4,
+ 'x_mm': 72.79,
+ '_adv_right_mm': 84.52,
+ '_adv_width_mm': 11.73})
+ELEMENTS.append({'type': 'rule', 'id': 'r71', 'x1_mm': 85.72, 'x2_mm': 107.97, 'y_mm': 195.0, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't72',
+ 'runs': [('/', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 194.4,
+ 'x_mm': 108.27,
+ '_adv_right_mm': 109.91,
+ '_adv_width_mm': 1.64})
+ELEMENTS.append({'type': 'rule', 'id': 'r73', 'x1_mm': 111.11, 'x2_mm': 133.36, 'y_mm': 195.0, 'pt': 0.5, 'color': (0, 0, 0)})
+ELEMENTS.append({'type': 'para',
+ 'id': 't74',
+ 'runs': [('/', 'Regular')],
+ 'font': 'Cambria',
+ 'pt': 9.5,
+ 'color': (0, 0, 0),
+ 'align': 'L',
+ 'baseline_mm': 194.4,
+ 'x_mm': 133.66,
+ '_adv_right_mm': 135.3,
+ '_adv_width_mm': 1.64})

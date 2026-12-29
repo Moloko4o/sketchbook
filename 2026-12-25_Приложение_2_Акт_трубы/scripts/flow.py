@@ -197,7 +197,7 @@ class Layout:
                 self.pages[-1].append(("line", it, i, ln, self.y, len(lines)))
                 self.fresh = False
         else:
-            T = it; T.layout_rows(); r = 0; start = 0; ytop = self.y
+            T = it; T.layout_rows(); self.y += getattr(T, "sb", 0.0); r = 0; start = 0; ytop = self.y
             while r < T.nr:
                 g = r + 1 if r >= T.keep else T.keep + 1
                 for d in T.cells:
@@ -388,7 +388,7 @@ def table_xml(T, tid, ids):
     nc, nr = T.nc, T.nr; SOL = "StrokeStyle/$ID/Solid"
     ti, li, bi, ri = T.ins
     x = (f'<Table Self="{tid}" HeaderRowCount="0" FooterRowCount="0" BodyRowCount="{nr}" ColumnCount="{nc}" '
-         f'AppliedTableStyle="TableStyle/$ID/[Basic Table]" TableDirection="LeftToRightDirection" SpaceBefore="0" SpaceAfter="0">')
+         f'AppliedTableStyle="TableStyle/$ID/[Basic Table]" TableDirection="LeftToRightDirection" SpaceBefore="{f4(getattr(T, "sb", 0.0))}" SpaceAfter="0">')
     for r, h in enumerate(T.rows):
         kn = ' KeepWithNextRow="true"' if r < T.keep else ""
         x += f'<Row Self="{tid}Row{r}" Name="{r}" SingleRowHeight="{f4(h)}" MinimumHeight="{f4(h)}" AutoGrow="true"{kn}/>'
